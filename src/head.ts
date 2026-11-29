@@ -17,39 +17,75 @@ export const headHtml = (locale: Locale): string => {
   const image = `${site.siteUrl}${meta.ogImage}?v=${OG_VERSION}`
   const attr = escapeHtml
 
-  const person = {
+  // One graph: the site, this language's profile page, and the person it is about. The @ids let
+  // Google merge what both language versions say about the same person and site.
+  const home = pageUrl('en')
+  const ids = { website: `${home}#website`, person: `${home}#person`, page: `${url}#page` }
+  const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: site.name,
-    url,
-    image,
-    jobTitle: 'Product Engineer',
-    email: `mailto:${site.email}`,
-    worksFor: { '@type': 'Organization', name: 'Centavos', url: site.centavosUrl },
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Hermosillo',
-      addressRegion: 'Sonora',
-      addressCountry: 'MX',
-    },
-    sameAs: [site.linkedin, site.github],
-    knowsAbout: [
-      'TypeScript',
-      'React',
-      'Next.js',
-      'React Native',
-      'Node.js',
-      'Bun',
-      'PostgreSQL',
-      'LLM features',
-      'Model Context Protocol',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': ids.website,
+        url: home,
+        name: site.name,
+        inLanguage: [...LOCALES],
+        publisher: { '@id': ids.person },
+      },
+      {
+        '@type': 'ProfilePage',
+        '@id': ids.page,
+        url,
+        name: meta.title,
+        description: meta.description,
+        inLanguage: locale,
+        isPartOf: { '@id': ids.website },
+        mainEntity: { '@id': ids.person },
+        primaryImageOfPage: image,
+      },
+      {
+        '@type': 'Person',
+        '@id': ids.person,
+        name: site.name,
+        url: home,
+        image,
+        jobTitle: 'Product Engineer',
+        description: meta.description,
+        email: `mailto:${site.email}`,
+        worksFor: { '@type': 'Organization', name: 'Centavos', url: site.centavosUrl },
+        alumniOf: { '@type': 'CollegeOrUniversity', name: 'Instituto Tecnológico de Hermosillo' },
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Hermosillo',
+          addressRegion: 'Sonora',
+          addressCountry: 'MX',
+        },
+        knowsLanguage: [...LOCALES],
+        sameAs: [site.linkedin, site.github],
+        knowsAbout: [
+          'Product engineering',
+          'TypeScript',
+          'React',
+          'Next.js',
+          'React Native',
+          'Node.js',
+          'Bun',
+          'PostgreSQL',
+          'LLM features',
+          'Model Context Protocol',
+        ],
+      },
     ],
   }
   // `<` escaped so the JSON can never close the script tag.
-  const jsonLd = JSON.stringify(person).replace(/</g, '\\u003c')
+  const jsonLd = JSON.stringify(structuredData).replace(/</g, '\\u003c')
 
   return [
     `<title>${escapeHtml(meta.title)}</title>`,
+    // Search Console ownership check, when a token is set in the config.
+    ...(site.googleSiteVerification
+      ? [`<meta name="google-site-verification" content="${attr(site.googleSiteVerification)}" />`]
+      : []),
     `<meta name="description" content="${attr(meta.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
     ...LOCALES.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l)}" />`),

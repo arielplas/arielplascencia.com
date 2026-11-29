@@ -31,6 +31,11 @@ export interface Site {
   linkedin: string
   github: string
   centavosUrl: string
+  /**
+   * Google Search Console's HTML-tag token (the `content` value only). Not needed when the
+   * domain is verified with a DNS TXT record instead.
+   */
+  googleSiteVerification?: string
   brands: Brand[]
 }
 
@@ -167,8 +172,9 @@ export const site: Site = {
 const en: Copy = {
   meta: {
     title: 'Ariel Plascencia — Product engineer for web, mobile and AI',
+    // Under ~155 characters, or Google cuts it off in results (a test checks).
     description:
-      'I turn ideas into launched web and mobile products, then wire in the AI. Founders, product teams, businesses and US teams: fixed-scope projects, contracts or full-time.',
+      'Product engineer for web, mobile and AI. I turn ideas into launched products, then wire in the AI. Projects, contracts or full-time, remote on Pacific time.',
     ogTitle: 'Ariel Plascencia — Your idea, shipped.',
     ogDescription:
       'Product engineer for web, mobile and AI. I build the whole product, then wire in the AI.',
@@ -272,7 +278,7 @@ const es: Copy = {
   meta: {
     title: 'Ariel Plascencia — Ingeniería de producto web, móvil e IA',
     description:
-      'Convierto ideas en productos web y móviles ya lanzados y luego les conecto la IA. Para fundadores, equipos de producto, negocios y equipos en EE. UU.: proyectos, contratos o tiempo completo.',
+      'Ingeniería de producto web, móvil e IA. Convierto ideas en productos lanzados y les conecto la IA. Proyectos, contratos o tiempo completo, remoto.',
     ogTitle: 'Ariel Plascencia — Tu idea, lanzada.',
     ogDescription:
       'Ingeniería de producto web, móvil e IA. Construyo el producto completo y luego le conecto la IA.',
