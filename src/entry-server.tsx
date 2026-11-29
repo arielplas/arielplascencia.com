@@ -1,13 +1,18 @@
 import { StrictMode } from 'react'
-import { prerender } from 'react-dom/static'
+import { renderToStaticMarkup } from 'react-dom/server'
 import App from './App.tsx'
+import { LOCALE_PATH, LOCALES } from './config/portfolio.config'
+import { headHtml } from './head.ts'
 
-/** The whole page as HTML, lazy sections included, for scripts/prerender.ts. */
-export const render = async () => {
-  const { prelude } = await prerender(
-    <StrictMode>
-      <App />
-    </StrictMode>
-  )
-  return new Response(prelude).text()
-}
+/** Every locale's page as static HTML plus its <head> tags, for scripts/prerender.ts. */
+export const renderPages = () =>
+  LOCALES.map((locale) => ({
+    path: LOCALE_PATH[locale],
+    lang: locale,
+    head: headHtml(locale),
+    app: renderToStaticMarkup(
+      <StrictMode>
+        <App locale={locale} />
+      </StrictMode>
+    ),
+  }))

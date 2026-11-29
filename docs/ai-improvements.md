@@ -1,5 +1,10 @@
 # Portfolio improvements
 
+> **Historical.** This backlog describes the September–October 2026 designs. The 2026-11-29
+> redesign replaced them: the contact form, `api/contact.ts` and Resend are gone (contact is
+> `mailto:` and LinkedIn only), and the page is prerendered without client-side React. See the
+> README for the current setup.
+
 Ten improvements for arielplascencia.com, ranked by impact for a hiring / freelance audience.
 Produced on 2026-09-17 by four parallel audit agents (SEO & content, accessibility & UX,
 code quality & DX, performance) reading the codebase after the fire/power/AI redesign

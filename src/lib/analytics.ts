@@ -1,16 +1,24 @@
-import { track } from '@vercel/analytics/react'
+import { inject, track } from '@vercel/analytics'
 
 export type CtaName =
-  | 'nav_hire'
-  | 'hero_work'
-  | 'hero_resume'
-  | 'hero_contact'
-  | 'about_email'
-  | 'contact_submit'
-  | 'contact_mailto'
-  | 'project_live'
-  | 'project_repo'
-  | 'social'
+  | 'nav_email'
+  | 'hero_email'
+  | 'hero_linkedin'
+  | 'work_centavos'
+  | 'contact_email'
+  | 'contact_linkedin'
+  | 'footer_github'
+  | 'footer_linkedin'
+  | 'lang_switch'
+
+// The analytics script only exists on Vercel. Anywhere else (bun run preview, localhost) it
+// 404s and logs a console error, which also costs the Lighthouse best-practices score.
+const PRODUCTION_HOSTS = ['arielplascencia.com', 'www.arielplascencia.com']
+
+/** Load Vercel Analytics on the production site only. */
+export const startAnalytics = (hostname: string) => {
+  if (PRODUCTION_HOSTS.includes(hostname)) inject({ mode: 'production' })
+}
 
 /** Fire a Vercel Analytics custom event. Never throws; analytics must not break the page. */
 export const trackCta = (name: CtaName, props?: Record<string, string | number | boolean>) => {

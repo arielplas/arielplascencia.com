@@ -1,8 +1,8 @@
 # arielplascencia.com
 
-Personal portfolio. React 19 + Vite 5 + Tailwind v4 + TypeScript, styled with `@sukunagg/ui`
-and `@sukunagg/fx` (the owner's own component and effects libraries). Deploys to Vercel from
-`main`.
+Personal site, English at `/` and Spanish at `/es/`. React 19 + Vite 5 + Tailwind v4 +
+TypeScript, rendered to static HTML at build time; the palette comes from `@sukunagg/ui`'s
+`tokens.css` (the owner's own library). Deploys to Vercel from `main`.
 
 ## Toolchain
 
@@ -13,20 +13,27 @@ and `@sukunagg/fx` (the owner's own component and effects libraries). Deploys to
 
 ## Conventions
 
-- Content lives in `src/config/portfolio.config.ts` (typed). Edit copy there, not in components.
-- Theme is defined by overriding `--sk-*` tokens in `src/index.css`. Do not restyle
-  `@sukunagg/*` components with DOM-shape selectors; if a component lacks an API, fix it in
-  the sukunagg-ui repo.
-- Sections use `overflow-clip`, not `overflow-hidden` (hidden creates a scroll container that
-  `scrollIntoView` can shift sideways).
-- Every animation must respect `prefers-reduced-motion` (CSS in `index.css`, JS via
-  `useReducedMotion`).
-- Navigation uses real anchors (`<Button as="a" href>`), never
-  `<button onClick={location.href = …}>`.
-- `bun run build` prerenders the page into `dist/index.html` (`scripts/prerender.ts`) and the
-  client hydrates it. Render output must not depend on the browser: read `window`, media
-  queries or `IntersectionObserver` in effects or through `useSyncExternalStore` with a server
-  snapshot (see `useReducedMotion`, `useInView`), never in render or a `useState` initializer.
-- Tailwind scans only the `@sukunagg/*` component folders listed in `src/index.css`. When you
-  import a new component, add its folder; `src/sukunagg-sources.test.ts` fails until you do.
+- Content lives in `src/config/portfolio.config.ts` (typed): shared facts in `site`, every
+  visible string in `copy.en` and `copy.es`. Edit copy there, not in components, and add every
+  new string to both languages (a test checks they match).
+- The page must keep 100 in all four Lighthouse categories, mobile and desktop. Measure with
+  `npx lighthouse@13.5.0 <url>` against `bun run preview` before and after visual changes.
+- No React in the browser. `bun run build` prerenders each locale (`scripts/prerender.ts`) and
+  the client entry (`src/main.ts`) only runs `src/enhance.ts`. React renders in the browser on
+  the dev server only (`src/dev.tsx`, behind `import.meta.env.DEV`). Interactivity goes in
+  `enhance.ts` as small vanilla code, and the page must work without it.
+- Theme tokens: import `@sukunagg/ui/tokens.css` only. `theme.css` pulls in the library's
+  VideoPlayer stylesheet, and `@sukunagg/fx` and the library's looping animations cost the
+  performance score.
+- Every animation sits inside `@media (prefers-reduced-motion: no-preference)` in
+  `src/index.css` and moves only `transform` and `opacity`. The hero title and paragraph never
+  animate: one of them is the largest paint.
+- Sizes are in rem (Tailwind's scale, or `[…rem]` arbitrary values), never px, except radii and
+  border widths: `src/index.css` raises the root font size to 112.5% from 1800px wide, which
+  scales the whole page for 1920×1080 screens. Check 1920×1080, 1536×864, 1440×900 and 390
+  wide after layout changes.
+- Sections use `overflow-clip`, not `overflow-hidden`, when they need clipping (hidden creates a
+  scroll container that `scrollIntoView` can shift sideways).
+- Navigation uses real anchors, never `<button onClick={location.href = …}>`. Contact is
+  `mailto:` and LinkedIn only; there is no form or backend.
 - Prettier settings are in `.prettierrc`; keep the no-semicolon, single-quote style.

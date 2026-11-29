@@ -1,38 +1,36 @@
-import { lazy, Suspense } from 'react'
 import type { FC } from 'react'
-import { Analytics } from '@vercel/analytics/react'
+import type { Locale } from './config/portfolio.config'
+import { copy } from './config/portfolio.config'
 import { Navbar } from './components/Navbar'
 import { Hero } from './components/Hero'
-import { About } from './components/About'
-import { Skills } from './components/Skills'
+import { Brands } from './components/Brands'
+import { Services } from './components/Services'
+import { Work } from './components/Work'
+import { Process } from './components/Process'
+import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
 
-// Below-the-fold sections load in their own chunks so the hero paints sooner.
-const Projects = lazy(() => import('./components/Projects').then((m) => ({ default: m.Projects })))
-const Experience = lazy(() =>
-  import('./components/Experience').then((m) => ({ default: m.Experience }))
-)
-const Contact = lazy(() => import('./components/Contact').then((m) => ({ default: m.Contact })))
-
-/** Fixed-height placeholder so lazy sections do not shift layout while loading. */
-const Placeholder: FC = () => <div className="min-h-[60vh]" aria-hidden="true" />
-
-const App: FC = () => {
+/** The whole page in one language. Rendered to static HTML at build time; see main.ts. */
+const App: FC<{ locale: Locale }> = ({ locale }) => {
+  const t = copy[locale]
   return (
-    <div className="min-h-screen bg-bg text-text antialiased font-sans">
-      <Navbar />
+    <div id="top" className="min-h-screen bg-bg text-text antialiased">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-surface-2 focus:px-4 focus:py-2 focus:text-text"
+      >
+        {t.skipLink}
+      </a>
+      <Navbar locale={locale} t={t} />
       <main id="main" tabIndex={-1} className="focus:outline-none">
-        <Hero />
-        <About />
-        <Skills />
-        <Suspense fallback={<Placeholder />}>
-          <Projects />
-          <Experience />
-          <Contact />
-        </Suspense>
+        <Hero t={t} />
+        <Brands t={t} />
+        <Services t={t} />
+        <Work t={t} />
+        <Process t={t} />
+        <Contact t={t} />
       </main>
-      <Footer />
-      <Analytics />
+      <Footer t={t} />
     </div>
   )
 }

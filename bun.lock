@@ -6,9 +6,7 @@
       "name": "portfolio",
       "dependencies": {
         "@fontsource-variable/archivo": "^5.3.0",
-        "@fontsource-variable/jetbrains-mono": "^5.3.0",
-        "@sukunagg/fx": "0.1.0",
-        "@sukunagg/ui": "0.11.1",
+        "@sukunagg/ui": "^0.11.1",
         "@tailwindcss/vite": "^4.3.3",
         "@vercel/analytics": "^2.0.1",
         "react": "^19.2.5",
@@ -176,8 +174,6 @@
 
     "@fontsource-variable/archivo": ["@fontsource-variable/archivo@5.3.0", "", {}, "sha512-HogK8FJelrD1o7TlZlkIVtHgc20bO5PZRWE7mUeUTdMN055alznQV6/00J00IBeu8FQAH4s3zW9UJNvKExXf+g=="],
 
-    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.0", "", {}, "sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw=="],
-
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 
     "@humanfs/node": ["@humanfs/node@0.16.8", "", { "dependencies": { "@humanfs/core": "^0.19.2", "@humanfs/types": "^0.15.0", "@humanwhocodes/retry": "^0.4.0" } }, "sha512-gE1eQNZ3R++kTzFUpdGlpmy8kDZD/MLyHqDwqjkVQI0JMdI1D51sy1H958PNXYkM2rAac7e5/CnIKZrHtPh3BQ=="],
@@ -249,8 +245,6 @@
     "@rollup/rollup-win32-x64-gnu": ["@rollup/rollup-win32-x64-gnu@4.61.1", "", { "os": "win32", "cpu": "x64" }, "sha512-gK1iCEPfpoSG9wfBihXxvBMi8ZfcWffYkEsC/Eih+iFENTaewvNcrEQ69lIOWYO5pePHKLHHO7nq5AILGO/HQQ=="],
 
     "@rollup/rollup-win32-x64-msvc": ["@rollup/rollup-win32-x64-msvc@4.61.1", "", { "os": "win32", "cpu": "x64" }, "sha512-X+zaP2x+j4RXGfbp/seSoRHWnPxzApilDszisZxbYH5C/jTxFhCtDNdPGZb9lJyYPs24wGxruPF7Y+sIXt9Gzw=="],
-
-    "@sukunagg/fx": ["@sukunagg/fx@0.1.0", "", { "dependencies": { "clsx": "^2.1.1", "tailwind-merge": "^3.7.0", "tailwind-variants": "^3.3.1" }, "peerDependencies": { "@sukunagg/ui": ">=0.11.1", "react": ">=18", "react-dom": ">=18", "tailwindcss": ">=4" }, "optionalPeers": ["tailwindcss"] }, "sha512-irsMkIc6PxPFsyYFLwZHGqv6DloTwD56clzI6zYRHp8Snl4YP2qsNwC0U7+1Hc95cCRpP+YInkyrRrtlSENeCw=="],
 
     "@sukunagg/ui": ["@sukunagg/ui@0.11.1", "", { "dependencies": { "@base-ui/react": "^1.8.0", "@sukunagg/video": "^0.1.0", "clsx": "^2.1.1", "tailwind-merge": "^3.7.0", "tailwind-variants": "^3.3.1" }, "peerDependencies": { "hls.js": ">=1.5", "react": ">=18", "react-dom": ">=18", "tailwindcss": ">=4" }, "optionalPeers": ["hls.js", "tailwindcss"] }, "sha512-dMqInNlTAHIgEI9UoCTHdugIkKlc3N35c1s8Cqopryo9pZDKpjdacXkRLhOMNgJgltmwcrC7oa1nZxEit1NX0A=="],
 

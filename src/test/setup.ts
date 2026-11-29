@@ -14,7 +14,9 @@ class MockObserver {
   disconnect = vi.fn(() => {
     for (const [el, rec] of observers) if (rec.instance === this) observers.delete(el)
   })
-  unobserve = vi.fn()
+  unobserve = vi.fn((el: Element) => {
+    observers.delete(el)
+  })
   takeRecords = vi.fn(() => [])
   root = null
   rootMargin = ''
@@ -30,9 +32,16 @@ class MockObserver {
 
 vi.stubGlobal('IntersectionObserver', MockObserver)
 
-export const intersect = (el: Element) => {
+/** Reports `el` as `ratio` visible (0 = off screen) to the observer watching it. */
+export const intersect = (el: Element, ratio = 1) => {
   const rec = observers.get(el)
-  rec?.cb([{ isIntersecting: true, target: el } as unknown as IntersectionObserverEntry])
+  rec?.cb([
+    {
+      isIntersecting: ratio > 0,
+      intersectionRatio: ratio,
+      target: el,
+    } as unknown as IntersectionObserverEntry,
+  ])
   return rec?.instance
 }
 
@@ -49,7 +58,3 @@ if (!window.matchMedia) {
       dispatchEvent: () => false,
     }) as MediaQueryList
 }
-
-// jsdom has no canvas; the effect components bail out when getContext returns null.
-HTMLCanvasElement.prototype.getContext = (() =>
-  null) as unknown as typeof HTMLCanvasElement.prototype.getContext

@@ -1,16 +1,20 @@
 # arielplascencia.com
 
-Personal portfolio of Ariel Plascencia, full-stack developer. Live at
-[arielplascencia.com](https://arielplascencia.com/).
+Personal site of Ariel Plascencia, product engineer for web, mobile and AI. Live at
+[arielplascencia.com](https://arielplascencia.com/) (English) and
+[arielplascencia.com/es/](https://arielplascencia.com/es/) (Spanish).
 
 ## Stack
 
-- React 19, TypeScript, Vite 5
-- Tailwind CSS v4 through `@tailwindcss/vite`
-- [`@sukunagg/ui`](https://www.npmjs.com/package/@sukunagg/ui) components and
-  [`@sukunagg/fx`](https://www.npmjs.com/package/@sukunagg/fx) effects (HoloCard, FlowField),
-  with the library's crimson `--sk-*` palette and Archivo set in `src/index.css`
-- Vercel for hosting, analytics and the `api/contact` serverless function
+- React 19 and TypeScript to write the page, Vite 5 to build it
+- Tailwind CSS v4 through `@tailwindcss/vite`, with the crimson and champagne palette from
+  [`@sukunagg/ui`](https://www.npmjs.com/package/@sukunagg/ui)'s `tokens.css`
+- Archivo (variable weight) from Fontsource
+- Vercel for hosting and analytics
+
+The browser gets static HTML and CSS plus a ~2 kB script (`src/enhance.ts`): scroll reveals, the
+chat playback, the card spotlight and analytics. React runs only at build time and on the dev
+server. That is what keeps every Lighthouse category at 100.
 
 ## Develop
 
@@ -18,7 +22,7 @@ Bun only.
 
 ```bash
 bun install
-bun run dev          # http://localhost:5173 (or --port 5199 in .claude/launch.json)
+bun run dev          # http://localhost:5173 (or --port 5199 in .claude/launch.json); /es/ for Spanish
 ```
 
 Checks, which CI also runs on every push and PR:
@@ -30,44 +34,32 @@ bun run test
 bun run build
 ```
 
-`bun run build` also prerenders the page into `dist/index.html` (`scripts/prerender.ts`), so the
-first paint needs only HTML and CSS; the client then hydrates it. `bun run preview` serves the
-result.
+`bun run build` builds the browser assets, then prerenders every locale (`scripts/prerender.ts`)
+into `dist/index.html` and `dist/es/index.html`, each with its own title, description, canonical,
+`hreflang` links, share card and JSON-LD (`src/head.ts`). `bun run preview` serves the result.
 
 `bun run format` runs Prettier.
 
 ## Editing content
 
-Everything visible lives in `src/config/portfolio.config.ts` and is typed: name, availability,
-about copy, socials, skill groups, projects, experience and every section's eyebrow, title and
-subtitle. To add a project, append to `projects`. Optional `role`, `stack`, `year`, `outcome`
-and `image` fields turn a card into a mini case study; put images in `public/projects/`
-(800×500).
+Everything visible lives in `src/config/portfolio.config.ts` and is typed:
 
-Stats on the hero floor and the career level are derived from that data (years since the
-earliest experience entry, number of projects, number of companies), so they never go stale.
-Skills carry a `tier` (main / daily / proficient) drawn as a loot rarity; mark one project
-`featured` for the beamed card.
+- `site`: facts that read the same in every language (links, email, the brand logos, the work
+  list).
+- `copy.en` and `copy.es`: every string on the page. A test fails if Spanish is missing a string
+  English has, or if any copy still holds a `[placeholder]`.
 
-## Contact form
+Brand logos live in `public/brands/`; give each its intrinsic `width` and `height` and a
+`displayHeight`. A brand without a logo is set as a text wordmark.
 
-`src/components/Contact.tsx` posts to `api/contact.ts`, which sends through
-[Resend](https://resend.com). Set these environment variables on Vercel:
+## Contact
 
-| Variable         | Example                                                     |
-| ---------------- | ----------------------------------------------------------- |
-| `RESEND_API_KEY` | `re_…`                                                      |
-| `CONTACT_TO`     | `imariel2d@gmail.com`                                       |
-| `CONTACT_FROM`   | `Portfolio <hello@arielplascencia.com>` (a verified sender) |
-
-If they are missing the endpoint returns 503 and the form falls back to opening the visitor's
-mail client with the message pre-filled.
+The page has no form: every call to action is a `mailto:` link or LinkedIn. Clicks on links with a
+`data-cta` attribute become Vercel Analytics events (`src/lib/analytics.ts`), which load only on
+the production domain.
 
 ## SEO assets
 
-`index.html` carries Open Graph, Twitter card, canonical and JSON-LD `Person` metadata.
-`public/og.png` (1200×630), `public/robots.txt` and `public/sitemap.xml` are static.
-
-## Improvement backlog
-
-See [`docs/ai-improvements.md`](docs/ai-improvements.md).
+Head tags are generated per locale by `src/head.ts`. `public/og.png` and `public/og-es.png`
+(1200×630), `public/robots.txt` and `public/sitemap.xml` are static; bump `OG_VERSION` in
+`src/head.ts` when a share image changes.

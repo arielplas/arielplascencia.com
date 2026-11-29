@@ -1,67 +1,58 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import config, { levelProgress, sectionTitle, yearsOfExperience } from './portfolio.config'
+import { LOCALES, LOCALE_PATH, copy, pageUrl, site } from './portfolio.config'
 
-const ICONS = ['github', 'linkedin', 'resume'] as const
+/** Every string in a value, with its path, e.g. ["hero.engagements.0", "Fixed-scope projects"]. */
+const strings = (value: unknown, path = ''): [string, string][] => {
+  if (typeof value === 'string') return [[path, value]]
+  if (value && typeof value === 'object')
+    return Object.entries(value).flatMap(([key, v]) => strings(v, path ? `${path}.${key}` : key))
+  return []
+}
 
-describe('portfolio config invariants', () => {
-  it('every social link uses a known icon and an https URL', () => {
-    for (const s of config.socials) {
-      expect(ICONS).toContain(s.icon)
-      expect(s.url).toMatch(/^https:\/\//)
+describe('portfolio config', () => {
+  it('Spanish has exactly the strings English has, none empty', () => {
+    const en = strings(copy.en).map(([path]) => path)
+    for (const locale of LOCALES) {
+      const entries = strings(copy[locale])
+      expect(entries.map(([path]) => path)).toEqual(en)
+      for (const [path, text] of entries) expect(text.trim(), `${locale}: ${path}`).not.toBe('')
     }
   })
 
-  it('has exactly one resume link', () => {
-    expect(config.socials.filter((s) => s.icon === 'resume')).toHaveLength(1)
+  it('ships no placeholders', () => {
+    for (const locale of LOCALES)
+      for (const [path, text] of strings(copy[locale]))
+        // Case-sensitive: Spanish "todo" (everything) is fine, a "TODO" note is not.
+        expect(text, `${locale}: ${path}`).not.toMatch(/\[|\]|\bTODO\b|[Ll]orem ipsum/)
   })
 
-  it('every project has a live or repo URL and at least one tag', () => {
-    for (const p of config.projects) {
-      expect(p.liveUrl || p.repoUrl, `${p.title} needs a URL`).toBeTruthy()
-      expect(p.tags.length, `${p.title} needs tags`).toBeGreaterThan(0)
+  it('links are https', () => {
+    for (const url of [site.siteUrl, site.linkedin, site.github, site.centavosUrl])
+      expect(url).toMatch(/^https:\/\//)
+  })
+
+  it('brand ids are unique (they are React keys)', () => {
+    const ids = site.brands.map((b) => b.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('every logo file exists in public/ with a positive size', () => {
+    for (const { logo, name } of site.brands) {
+      if (!logo) continue
+      expect(existsSync(`public${logo.src}`), `${name}: public${logo.src}`).toBe(true)
+      expect(logo.width * logo.height * logo.displayHeight).toBeGreaterThan(0)
     }
   })
 
-  it('project titles are unique (they are used as React keys)', () => {
-    const titles = config.projects.map((p) => p.title)
-    expect(new Set(titles).size).toBe(titles.length)
+  it('brand captions only name brands that exist', () => {
+    const ids = new Set(site.brands.map((b) => b.id))
+    for (const locale of LOCALES)
+      for (const id of Object.keys(copy[locale].brands.captions)) expect(ids).toContain(id)
   })
 
-  it('every nav entry has section copy', () => {
-    for (const id of config.nav) expect(config.sections[id]).toBeDefined()
-  })
-
-  it('section highlights are substrings of their titles', () => {
-    for (const s of Object.values(config.sections)) {
-      if (s.highlight) expect(s.title).toContain(s.highlight)
-    }
-  })
-
-  it('experience periods parse and years of experience is derived from them', () => {
-    for (const e of config.experience) {
-      expect(e.period).toMatch(/^[A-Z][a-z]{2} \d{4} - ([A-Z][a-z]{2} \d{4}|Present)$/)
-    }
-    expect(yearsOfExperience(config.experience, new Date('2026-09-17'))).toBe(6)
-  })
-
-  it('level progress is the share of the current career year, 0–100', () => {
-    // Career starts Oct 2019: mid-April is about half way through a year.
-    expect(levelProgress(config.experience, new Date('2026-04-01'))).toBeGreaterThan(45)
-    expect(levelProgress(config.experience, new Date('2026-04-01'))).toBeLessThan(55)
-    expect(levelProgress(config.experience, new Date('2026-10-02'))).toBeLessThan(2)
-  })
-
-  it('fills {years} in section titles', () => {
-    expect(sectionTitle(config.sections.about, 7)).toBe('7 years in the game')
-  })
-
-  it('marks exactly one featured project', () => {
-    expect(config.projects.filter((p) => p.featured)).toHaveLength(1)
-  })
-
-  it('skill codes fit the card hexagon', () => {
-    for (const group of config.skillGroups) {
-      for (const skill of group.items) expect(skill.code.length, skill.name).toBeLessThanOrEqual(2)
-    }
+  it('English lives at the root and every other locale under its own folder', () => {
+    expect(LOCALE_PATH.en).toBe('/')
+    expect(pageUrl('es')).toBe('https://arielplascencia.com/es/')
   })
 })

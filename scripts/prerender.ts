@@ -1,21 +1,40 @@
-// Writes the rendered page into dist/index.html, so the first paint needs only the HTML and
-// CSS instead of waiting for the JS bundle. Runs after the client and SSR builds (`bun run build`).
-import { readFile, rm, writeFile } from 'node:fs/promises'
+// Writes each locale's page as static HTML: dist/index.html (English) and dist/es/index.html.
+// The browser gets finished HTML and CSS plus a small script (src/enhance.ts); React only runs
+// here, at build time. Runs after the client and SSR builds (`bun run build`).
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 // React picks its production server build from this, and the SSR bundle leaves React external.
 process.env.NODE_ENV = 'production'
 
 const ROOT = '<div id="root"></div>'
-const { render } = await import(pathToFileURL('dist-ssr/entry-server.js').href)
-const html = await readFile('dist/index.html', 'utf8')
-if (!html.includes(ROOT)) throw new Error(`prerender: ${ROOT} not found in dist/index.html`)
+const HEAD = '<!--app-head-->'
+const LANG = '<html lang="en">'
 
-const app: string = await render()
-// A replacer function, so `$&` and friends in the page text are not treated as patterns.
-await writeFile(
-  'dist/index.html',
-  html.replace(ROOT, () => `<div id="root">${app}</div>`)
-)
+interface Page {
+  path: string
+  lang: string
+  head: string
+  app: string
+}
+
+const { renderPages } = await import(pathToFileURL('dist-ssr/entry-server.js').href)
+const template = await readFile('dist/index.html', 'utf8')
+for (const marker of [ROOT, HEAD, LANG]) {
+  if (!template.includes(marker))
+    throw new Error(`prerender: ${marker} not found in dist/index.html`)
+}
+
+for (const { path, lang, head, app } of renderPages() as Page[]) {
+  // Replacer functions, so `$&` and friends in the page text are not treated as patterns.
+  const html = template
+    .replace(LANG, () => `<html lang="${lang}">`)
+    .replace(HEAD, () => head)
+    .replace(ROOT, () => `<div id="root">${app}</div>`)
+  const file = `dist${path}index.html`
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, html)
+  console.log(`prerender: ${file} (${(html.length / 1024).toFixed(1)} kB)`)
+}
 await rm('dist-ssr', { recursive: true, force: true })
-console.log(`prerender: wrote ${(app.length / 1024).toFixed(1)} kB of markup into dist/index.html`)

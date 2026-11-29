@@ -1,72 +1,64 @@
 import type { FC } from 'react'
-import { Badge, Button, GlitchText, RetroGrid, ScrambleText } from '@sukunagg/ui'
-import config, { yearsOfExperience } from '../config/portfolio.config'
-import { trackCta } from '../lib/analytics'
+import type { Copy } from '../config/portfolio.config'
+import { site } from '../config/portfolio.config'
+import { ArrowUpRightIcon, MailIcon } from './Icons'
 
-// Every number on the floor is derived from config so it cannot drift from the real history.
-const FLOOR_STATS = [
-  { value: String(yearsOfExperience(config.experience)), label: 'yrs in the game' },
-  { value: String(config.projects.length), label: 'missions shipped' },
-  { value: String(config.experience.length), label: 'teams' },
-  { value: config.region, label: 'region', premium: true },
-]
-
-export const Hero: FC = () => {
-  return (
-    <section id="hero" aria-label="Intro" className="relative">
-      <RetroGrid className="min-h-[max(640px,calc(100svh-4rem))]">
-        <div className="flex flex-col items-center px-4 pt-10 text-center sm:pt-16">
-          <Badge tone="success" dot pulse size="md" className="hud text-[11px] tracking-[0.16em]">
-            Player one · ready
-            <span className="hidden sm:inline">&nbsp;· {config.availability}</span>
-          </Badge>
-
-          <GlitchText
-            as="h1"
-            intro={false}
-            className="display-caps mt-6 text-[clamp(44px,7.2vw,104px)] leading-[0.9] tracking-[-0.03em] [text-shadow:0_0_60px_var(--sk-accent-glow)]"
-          >
-            {config.name}
-          </GlitchText>
-
-          <p className="hud mt-5 text-[clamp(14px,1.6vw,22px)] font-bold tracking-[0.28em] text-accent">
-            <ScrambleText text={config.title} duration={900} delay={200} />
-            <span
-              className="animate-blink ml-1.5 inline-block h-[0.9em] w-[0.55em] bg-accent align-[-0.1em]"
-              aria-hidden="true"
-            />
-          </p>
-
-          <p className="mt-4 max-w-xl text-base text-text/80 sm:text-lg">{config.tagline}</p>
-
-          <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-            <Button as="a" href="#contact" size="lg" onClick={() => trackCta('hero_contact')}>
-              Press start
-            </Button>
-            <Button
-              as="a"
-              href="#projects"
-              size="lg"
-              variant="secondary"
-              onClick={() => trackCta('hero_work')}
-            >
-              View missions
-            </Button>
-          </div>
-        </div>
-      </RetroGrid>
-
-      {/* Stats on the grid floor, under the horizon. */}
-      <ul
-        aria-label="At a glance"
-        className="hud absolute inset-x-4 bottom-6 m-0 grid list-none grid-cols-2 gap-x-3 gap-y-2.5 p-0 text-[10px] text-text/85 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-14 sm:text-xs"
+export const Hero: FC<{ t: Copy }> = ({ t }) => (
+  <section
+    aria-labelledby="hero-title"
+    className="mx-auto flex max-w-[75rem] flex-wrap items-end gap-12 px-5 pt-16 sm:px-12 sm:pt-28 lg:pt-[clamp(4rem,11vh,8rem)]"
+  >
+    <div className="min-w-0 flex-[3_1_38.75rem]">
+      <p className="enter label-caps m-0 mb-6 text-[0.8125rem] text-premium">{t.hero.eyebrow}</p>
+      {/* No entrance animation on the title or the paragraph: one of them is the page's largest
+          paint, which has to show at once. */}
+      <h1
+        id="hero-title"
+        className="m-0 text-[clamp(3.5rem,9vw,7.75rem)] leading-[0.92] font-extrabold tracking-[-0.045em]"
       >
-        {FLOOR_STATS.map((stat) => (
-          <li key={stat.label}>
-            <b className={stat.premium ? 'text-premium' : 'text-text'}>{stat.value}</b> {stat.label}
+        {t.hero.titleLead}
+        <br />
+        <span className="underline-draw text-accent">{t.hero.titleAccent}</span>
+      </h1>
+      <p className="mt-8 mb-0 max-w-[37.5rem] text-xl leading-relaxed text-text-dim">
+        {t.hero.body} <span className="text-text">{t.hero.bodyStrong}</span>
+      </p>
+      <div className="enter enter-2 mt-10 flex flex-wrap gap-3">
+        <a
+          href={`mailto:${site.email}`}
+          data-cta="hero_email"
+          className="inline-flex min-h-[3.375rem] items-center gap-2.5 rounded-md bg-cta px-6 font-bold text-text no-underline transition-colors hover:bg-cta-hover"
+        >
+          <MailIcon />
+          {t.hero.primaryCta}
+        </a>
+        <a
+          href={site.linkedin}
+          data-cta="hero_linkedin"
+          className="inline-flex min-h-[3.375rem] items-center gap-2.5 rounded-md border border-line-strong px-6 font-bold text-text no-underline hover:border-premium-dim"
+        >
+          {t.hero.secondaryCta}
+          <ArrowUpRightIcon className="nudge size-4" />
+        </a>
+      </div>
+    </div>
+
+    <aside
+      aria-labelledby="open-to"
+      className="enter enter-3 flex-[1_1_18.75rem] rounded-[10px] border border-premium-dim bg-surface p-7"
+    >
+      <p id="open-to" className="label-caps m-0 mb-4 text-[0.8125rem] text-premium">
+        {t.hero.openTo}
+      </p>
+      <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-lg font-medium">
+        {t.hero.engagements.map((item) => (
+          <li key={item} className="flex items-center gap-2.5">
+            <span aria-hidden="true" className="size-2 shrink-0 bg-accent" />
+            {item}
           </li>
         ))}
       </ul>
-    </section>
-  )
-}
+      <p className="mt-5 mb-0 border-t border-line pt-4 text-sm text-text-dim">{t.hero.facts}</p>
+    </aside>
+  </section>
+)
