@@ -187,15 +187,16 @@ export const site: Site = {
 
 const en: Copy = {
   meta: {
-    title: 'Ariel Plascencia — Product engineer for web, mobile and AI',
+    title: 'Ariel Plascencia — Senior Product Engineer, web, mobile & AI',
     // Under ~155 characters, or Google cuts it off in results (a test checks).
     description:
-      'Product engineer for web, mobile and AI. I turn ideas into launched products, then wire in the AI. Projects, contracts or full-time, remote on Pacific time.',
+      'Senior Product Engineer for web, mobile and AI. I turn ideas into launched products, then wire in the AI. Projects, contracts or full-time.',
     ogTitle: 'Ariel Plascencia — Your idea, shipped.',
     ogDescription:
-      'Product engineer for web, mobile and AI. I build the whole product, then wire in the AI.',
+      'Senior Product Engineer for web, mobile and AI. I build the whole product, then wire in the AI.',
     ogImage: '/og.png',
-    ogImageAlt: 'Ariel Plascencia: Your idea, shipped. Product engineer for web, mobile and AI.',
+    ogImageAlt:
+      'Ariel Plascencia: Your idea, shipped. Senior Product Engineer for web, mobile and AI.',
     ogLocale: 'en_US',
   },
   skipLink: 'Skip to content',
@@ -216,7 +217,7 @@ const en: Copy = {
     cta: "Let's build",
   },
   hero: {
-    eyebrow: 'Product engineer · Web, mobile & AI',
+    eyebrow: 'Senior Product Engineer · Web, mobile & AI',
     titleLead: 'Your idea,',
     titleAccent: 'shipped.',
     body: 'I’m Ariel. I turn ideas into launched web and mobile products, then wire in the AI.',
@@ -296,18 +297,19 @@ const en: Copy = {
   },
 }
 
-// Spanish is written without gendered self-references ("por mi cuenta", "Ingeniería de
-// producto") so Ariel can choose the forms.
+// Spanish is written without gendered self-references ("por mi cuenta"), and the job title
+// stays in English ("Senior Product Engineer"), as is usual in Mexican tech; both leave the
+// gendered forms to Ariel.
 const es: Copy = {
   meta: {
-    title: 'Ariel Plascencia — Ingeniería de producto web, móvil e IA',
+    title: 'Ariel Plascencia — Senior Product Engineer, web, móvil e IA',
     description:
-      'Ingeniería de producto web, móvil e IA. Convierto ideas en productos lanzados y les conecto la IA. Proyectos, contratos o tiempo completo, remoto.',
+      'Senior Product Engineer: web, móvil e IA. Convierto ideas en productos lanzados y les conecto la IA. Proyectos, contratos o tiempo completo, remoto.',
     ogTitle: 'Ariel Plascencia — Tu idea, lanzada.',
     ogDescription:
-      'Ingeniería de producto web, móvil e IA. Construyo el producto completo y luego le conecto la IA.',
+      'Senior Product Engineer: web, móvil e IA. Construyo el producto completo y luego le conecto la IA.',
     ogImage: '/og-es.png',
-    ogImageAlt: 'Ariel Plascencia: Tu idea, lanzada. Ingeniería de producto web, móvil e IA.',
+    ogImageAlt: 'Ariel Plascencia: Tu idea, lanzada. Senior Product Engineer: web, móvil e IA.',
     ogLocale: 'es_MX',
   },
   skipLink: 'Saltar al contenido',
@@ -328,7 +330,7 @@ const es: Copy = {
     cta: 'Construyamos',
   },
   hero: {
-    eyebrow: 'Ingeniería de producto · Web, móvil e IA',
+    eyebrow: 'Senior Product Engineer · Web, móvil e IA',
     titleLead: 'Tu idea,',
     titleAccent: 'lanzada.',
     body: 'Soy Ariel. Convierto ideas en productos web y móviles ya lanzados, y luego les conecto la IA.',

@@ -1,6 +1,6 @@
 # arielplascencia.com
 
-Personal site of Ariel Plascencia, product engineer for web, mobile and AI. Live at
+Personal site of Ariel Plascencia, Senior Product Engineer for web, mobile and AI. Live at
 [arielplascencia.com](https://arielplascencia.com/) (English) and
 [arielplascencia.com/es/](https://arielplascencia.com/es/) (Spanish).
 
