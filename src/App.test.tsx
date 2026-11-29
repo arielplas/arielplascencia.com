@@ -40,6 +40,8 @@ describe.each(LOCALES)('App (%s)', (locale) => {
     const toast = container.querySelector('#email-toast')
     expect(toast).toHaveAttribute('hidden')
     expect(toast).toHaveTextContent(site.email)
+    // Email goes through the visitor's own mail app, never a webmail of our choosing.
+    expect(container.querySelector('a[href*="mail.google.com"]')).toBeNull()
   })
 
   it('marks the current language and links the other one', () => {

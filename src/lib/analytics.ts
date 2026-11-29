@@ -7,7 +7,6 @@ export type CtaName =
   | 'work_centavos'
   | 'contact_email'
   | 'contact_linkedin'
-  | 'email_gmail'
   | 'email_app'
   | 'footer_github'
   | 'footer_linkedin'

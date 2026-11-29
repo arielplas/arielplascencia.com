@@ -68,13 +68,17 @@ export interface Copy {
   skipLink: string
   /** Screen-reader note on links that open in a new tab, with a leading space. */
   newTab: string
-  /** The notice an email button shows: the address is copied, then Gmail or the mail app. */
+  /**
+   * The backup card an email button shows while it opens the mail app: the address is copied,
+   * in case no mail app is set up.
+   */
   emailToast: {
     copied: string
-    gmail: string
+    /** What to do if the mail app did not open. */
+    hint: string
     app: string
     close: string
-    /** Subject line pre-filled in Gmail and the mail app. */
+    /** Subject line pre-filled in the mail app. */
     subject: string
   }
   nav: {
@@ -197,7 +201,7 @@ const en: Copy = {
   newTab: ' (opens in a new tab)',
   emailToast: {
     copied: 'Email copied',
-    gmail: 'Open Gmail',
+    hint: 'Mail app didn’t open? It’s copied: paste it wherever you write.',
     app: 'Open mail app',
     close: 'Close',
     subject: 'Project idea',
@@ -309,7 +313,7 @@ const es: Copy = {
   newTab: ' (se abre en una pestaña nueva)',
   emailToast: {
     copied: 'Correo copiado',
-    gmail: 'Abrir Gmail',
+    hint: '¿No se abrió tu app de correo? Ya está copiado: pégalo donde escribas.',
     app: 'Abrir app de correo',
     close: 'Cerrar',
     subject: 'Idea de proyecto',

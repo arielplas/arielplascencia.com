@@ -26,41 +26,80 @@ export const enhance = () => {
 }
 
 /** How long the email notice stays up when nobody is pointing at or tabbing through it. */
-const NOTICE_MS = 10_000
+const NOTICE_MS = 12_000
+/** Space between the notice and its button, and between the notice and the screen edge. */
+const GAP = 12
+const EDGE = 16
 
 /**
- * Email buttons stay on the page instead of following mailto:, which does nothing on computers
- * without a mail app. A click copies the address and opens #email-toast, which offers Gmail in
- * a new tab or the mail app (its own mailto: link, which is left alone).
+ * Opens the notice next to `anchor`: below it, or above when there is no room below, centred
+ * on it but kept on screen. Positioned in page coordinates, so it scrolls with the button.
+ */
+const placeNear = (toast: HTMLElement, anchor: HTMLElement) => {
+  toast.hidden = false
+  const box = anchor.getBoundingClientRect()
+  const width = toast.offsetWidth
+  const height = toast.offsetHeight
+  const viewport = document.documentElement.clientWidth
+  const below = box.bottom + GAP + height <= window.innerHeight - EDGE || box.top - GAP - height < 0
+  const left = Math.min(
+    Math.max(box.left + box.width / 2 - width / 2, EDGE),
+    Math.max(viewport - width - EDGE, EDGE)
+  )
+  toast.style.left = `${left + window.scrollX}px`
+  toast.style.top = `${(below ? box.bottom + GAP : box.top - GAP - height) + window.scrollY}px`
+  toast.dataset.placement = below ? 'below' : 'above'
+  // The caret points at the middle of the button, wherever the notice had to shift to.
+  toast.style.setProperty('--caret-x', `${box.left + box.width / 2 - left}px`)
+}
+
+/**
+ * Email buttons open the visitor's mail app (their mailto: is followed as usual). Because a
+ * mailto: does nothing on computers without a mail app, the click also copies the address and
+ * opens #email-toast next to the button as a backup, with a button to try the mail app again
+ * (its own mailto: link, which this handler leaves alone).
  */
 const emailNotice = () => {
   const toast = document.getElementById('email-toast')
   if (!toast) return
   const copied = toast.querySelector<HTMLElement>('[data-toast-copied]')
   let timer = 0
+  let opener: HTMLElement | null = null
 
-  const hide = () => {
+  const hide = ({ restoreFocus = false } = {}) => {
     clearTimeout(timer)
+    if (toast.hidden) return
     toast.hidden = true
+    if (restoreFocus) opener?.focus()
   }
   const armTimer = () => {
     clearTimeout(timer)
     timer = window.setTimeout(hide, NOTICE_MS)
   }
 
-  toast.querySelector('[data-toast-close]')?.addEventListener('click', hide)
+  toast
+    .querySelector('[data-toast-close]')
+    ?.addEventListener('click', () => hide({ restoreFocus: true }))
   toast.addEventListener('pointerenter', () => clearTimeout(timer))
   toast.addEventListener('pointerleave', armTimer)
   toast.addEventListener('focusin', () => clearTimeout(timer))
   toast.addEventListener('focusout', armTimer)
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !toast.hidden) hide()
+    if (event.key === 'Escape') hide({ restoreFocus: true })
   })
+  window.addEventListener('resize', () => hide())
 
   document.addEventListener('click', (event) => {
-    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="mailto:"]')
-    if (!link || toast.contains(link)) return
-    event.preventDefault()
+    if (!toast.isConnected) return
+    const target = event.target as Element | null
+    const link = target?.closest<HTMLAnchorElement>('a[href^="mailto:"]')
+    if (!link || toast.contains(link)) {
+      // A click anywhere else closes it.
+      if (!toast.hidden && !toast.contains(target)) hide()
+      return
+    }
+    // No preventDefault: the mail app opens, and the card is the fallback.
+    opener = link
     const address = link.getAttribute('href')!.slice('mailto:'.length).split('?')[0]
     // "Copied" only shows once the clipboard write has really happened.
     if (copied) copied.hidden = true
@@ -70,7 +109,9 @@ const emailNotice = () => {
       },
       () => {}
     )
-    toast.hidden = false
+    placeNear(toast, link)
+    // Keyboard users land on the retry button; mouse users see no focus ring there.
+    toast.querySelector<HTMLElement>('a')?.focus({ preventScroll: true })
     armTimer()
   })
 }

@@ -135,6 +135,25 @@
   display: none;
 }
 
+/* The email notice's caret: a small diamond in the notice's colour, pointing at the button
+   that opened it (enhance.ts sets --caret-x and data-placement). */
+.email-toast::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--caret-x, 50%) - 0.45rem);
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.email-toast[data-placement='below']::before {
+  top: -0.4rem;
+}
+.email-toast[data-placement='above']::before {
+  bottom: -0.4rem;
+}
+
 /* Every animation lives behind this query: reduced-motion visitors get a still page. Only
    transform and opacity move, so the browser can run it all on the compositor. */
 @media (prefers-reduced-motion: no-preference) {
@@ -167,9 +186,18 @@
     }
   }
 
-  /* The email notice slides up when an email button opens it. */
+  /* The email notice pops out of its button. */
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+    }
+  }
   .email-toast:not([hidden]) {
-    animation: rise 0.35s var(--ease-out-soft);
+    animation: pop-in 0.22s var(--ease-out-soft);
+  }
+  .email-toast[data-placement='above']:not([hidden]) {
+    animation-name: rise;
   }
 
   /* Hero entrance, on load. The title and paragraph are left alone: they are the page's
