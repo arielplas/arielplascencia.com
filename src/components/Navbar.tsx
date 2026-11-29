@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 import type { Copy, Locale } from '../config/portfolio.config'
 import { LOCALE_PATH, LOCALES, site } from '../config/portfolio.config'
+import { mailtoHref } from '../lib/links'
 
 interface NavbarProps {
   locale: Locale
@@ -69,7 +70,7 @@ export const Navbar: FC<NavbarProps> = ({ locale, t }) => {
             ))}
           </ul>
           <a
-            href={`mailto:${site.email}`}
+            href={mailtoHref(t)}
             data-cta="nav_email"
             className="inline-flex min-h-11 items-center rounded-md bg-cta px-5 text-[0.9375rem] font-bold whitespace-nowrap text-text no-underline transition-colors hover:bg-cta-hover"
           >

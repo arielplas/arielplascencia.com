@@ -2,9 +2,9 @@ import type { CtaName } from './lib/analytics'
 import { startAnalytics, trackCta } from './lib/analytics'
 
 /**
- * Everything the static page does in the browser: analytics, click tracking, scroll reveals,
- * the chat replay and the card spotlight. Each part is optional: without this script the page
- * is complete and nothing is hidden.
+ * Everything the static page does in the browser: analytics, click tracking, the email notice,
+ * scroll reveals, the chat replay and the card spotlight. Each part is optional: without this
+ * script the page is complete, nothing is hidden and email buttons are plain mailto: links.
  */
 export const enhance = () => {
   startAnalytics(location.hostname)
@@ -15,12 +15,64 @@ export const enhance = () => {
     if (link) trackCta(link.dataset.cta as CtaName, { lang: document.documentElement.lang })
   })
 
+  emailNotice()
+
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   if ('IntersectionObserver' in window) {
     revealOnScroll()
     replayChats()
   }
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) followPointer()
+}
+
+/** How long the email notice stays up when nobody is pointing at or tabbing through it. */
+const NOTICE_MS = 10_000
+
+/**
+ * Email buttons stay on the page instead of following mailto:, which does nothing on computers
+ * without a mail app. A click copies the address and opens #email-toast, which offers Gmail in
+ * a new tab or the mail app (its own mailto: link, which is left alone).
+ */
+const emailNotice = () => {
+  const toast = document.getElementById('email-toast')
+  if (!toast) return
+  const copied = toast.querySelector<HTMLElement>('[data-toast-copied]')
+  let timer = 0
+
+  const hide = () => {
+    clearTimeout(timer)
+    toast.hidden = true
+  }
+  const armTimer = () => {
+    clearTimeout(timer)
+    timer = window.setTimeout(hide, NOTICE_MS)
+  }
+
+  toast.querySelector('[data-toast-close]')?.addEventListener('click', hide)
+  toast.addEventListener('pointerenter', () => clearTimeout(timer))
+  toast.addEventListener('pointerleave', armTimer)
+  toast.addEventListener('focusin', () => clearTimeout(timer))
+  toast.addEventListener('focusout', armTimer)
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !toast.hidden) hide()
+  })
+
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="mailto:"]')
+    if (!link || toast.contains(link)) return
+    event.preventDefault()
+    const address = link.getAttribute('href')!.slice('mailto:'.length).split('?')[0]
+    // "Copied" only shows once the clipboard write has really happened.
+    if (copied) copied.hidden = true
+    navigator.clipboard?.writeText(address).then(
+      () => {
+        if (copied) copied.hidden = false
+      },
+      () => {}
+    )
+    toast.hidden = false
+    armTimer()
+  })
 }
 
 const belowFold = (el: Element) => el.getBoundingClientRect().top > window.innerHeight

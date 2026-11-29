@@ -69,4 +69,38 @@ describe('enhance', () => {
     link.click()
     expect(analytics.trackCta).toHaveBeenCalledWith('hero_email', expect.any(Object))
   })
+
+  it('keeps email buttons on the page: copies the address and opens the notice', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    document.body.innerHTML = `
+      <a id="cta" href="mailto:me@example.com?subject=Hi">Email me</a>
+      <div id="email-toast" hidden>
+        <span data-toast-copied>Copied</span>
+        <button type="button" data-toast-close>Close</button>
+        <a id="app" href="mailto:me@example.com?subject=Hi" data-mail-app>Mail app</a>
+      </div>`
+    enhance()
+    const toast = document.getElementById('email-toast')!
+    const copied = toast.querySelector<HTMLElement>('[data-toast-copied]')!
+    // Runs after enhance's listener: records what it decided, and stops jsdom navigating.
+    let prevented: boolean | undefined
+    document.addEventListener('click', (event) => {
+      prevented = event.defaultPrevented
+      event.preventDefault()
+    })
+
+    document.getElementById('cta')!.click()
+    expect(prevented).toBe(true)
+    expect(toast.hidden).toBe(false)
+    expect(writeText).toHaveBeenCalledWith('me@example.com')
+    await vi.waitFor(() => expect(copied.hidden).toBe(false))
+
+    // The notice's own "mail app" link is a real mailto: and is left alone.
+    document.getElementById('app')!.click()
+    expect(prevented).toBe(false)
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(toast.hidden).toBe(true)
+  })
 })

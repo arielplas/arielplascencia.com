@@ -16,9 +16,30 @@ describe.each(LOCALES)('App (%s)', (locale) => {
   it('offers email and LinkedIn, and no form', () => {
     const { container } = render(<App locale={locale} />)
     const links = screen.getAllByRole('link')
-    expect(links.some((a) => a.getAttribute('href') === `mailto:${site.email}`)).toBe(true)
+    expect(links.some((a) => a.getAttribute('href')?.startsWith(`mailto:${site.email}`))).toBe(true)
     expect(links.some((a) => a.getAttribute('href') === site.linkedin)).toBe(true)
     expect(container.querySelector('form, input, textarea')).toBeNull()
+  })
+
+  it('opens every link that leaves the site in a new tab, and says so', () => {
+    const { container } = render(<App locale={locale} />)
+    const external = [...container.querySelectorAll<HTMLAnchorElement>('a[href^="http"]')]
+    expect(external.length).toBeGreaterThan(0)
+    for (const a of external) {
+      expect(a, a.href).toHaveAttribute('target', '_blank')
+      expect(a.rel).toContain('noopener')
+      expect(a.querySelector('.sr-only')?.textContent).toBe(t.newTab)
+    }
+  })
+
+  it('pre-fills the subject on every email link, and has the email notice ready', () => {
+    const { container } = render(<App locale={locale} />)
+    const subject = `?subject=${encodeURIComponent(t.emailToast.subject)}`
+    for (const a of container.querySelectorAll('a[href^="mailto:"]'))
+      expect(a.getAttribute('href')).toBe(`mailto:${site.email}${subject}`)
+    const toast = container.querySelector('#email-toast')
+    expect(toast).toHaveAttribute('hidden')
+    expect(toast).toHaveTextContent(site.email)
   })
 
   it('marks the current language and links the other one', () => {

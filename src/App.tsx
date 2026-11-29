@@ -9,6 +9,7 @@ import { Work } from './components/Work'
 import { Process } from './components/Process'
 import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
+import { EmailToast } from './components/EmailToast'
 
 /** The whole page in one language. Rendered to static HTML at build time; see main.ts. */
 const App: FC<{ locale: Locale }> = ({ locale }) => {
@@ -31,6 +32,7 @@ const App: FC<{ locale: Locale }> = ({ locale }) => {
         <Contact t={t} />
       </main>
       <Footer t={t} />
+      <EmailToast t={t} />
     </div>
   )
 }

@@ -1,6 +1,8 @@
 import type { FC } from 'react'
 import type { Copy } from '../config/portfolio.config'
 import { site } from '../config/portfolio.config'
+import { mailtoHref } from '../lib/links'
+import { ExternalLink } from './ExternalLink'
 import { ArrowUpRightIcon, MailIcon } from './Icons'
 
 export const Hero: FC<{ t: Copy }> = ({ t }) => (
@@ -25,21 +27,22 @@ export const Hero: FC<{ t: Copy }> = ({ t }) => (
       </p>
       <div className="enter enter-2 mt-10 flex flex-wrap gap-3">
         <a
-          href={`mailto:${site.email}`}
+          href={mailtoHref(t)}
           data-cta="hero_email"
           className="inline-flex min-h-[3.375rem] items-center gap-2.5 rounded-md bg-cta px-6 font-bold text-text no-underline transition-colors hover:bg-cta-hover"
         >
           <MailIcon />
           {t.hero.primaryCta}
         </a>
-        <a
+        <ExternalLink
           href={site.linkedin}
-          data-cta="hero_linkedin"
+          t={t}
+          cta="hero_linkedin"
           className="inline-flex min-h-[3.375rem] items-center gap-2.5 rounded-md border border-line-strong px-6 font-bold text-text no-underline hover:border-premium-dim"
         >
           {t.hero.secondaryCta}
           <ArrowUpRightIcon className="nudge size-4" />
-        </a>
+        </ExternalLink>
       </div>
     </div>
 

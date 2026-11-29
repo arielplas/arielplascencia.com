@@ -66,6 +66,17 @@ export interface Copy {
     ogLocale: string
   }
   skipLink: string
+  /** Screen-reader note on links that open in a new tab, with a leading space. */
+  newTab: string
+  /** The notice an email button shows: the address is copied, then Gmail or the mail app. */
+  emailToast: {
+    copied: string
+    gmail: string
+    app: string
+    close: string
+    /** Subject line pre-filled in Gmail and the mail app. */
+    subject: string
+  }
   nav: {
     label: string
     services: string
@@ -183,6 +194,14 @@ const en: Copy = {
     ogLocale: 'en_US',
   },
   skipLink: 'Skip to content',
+  newTab: ' (opens in a new tab)',
+  emailToast: {
+    copied: 'Email copied',
+    gmail: 'Open Gmail',
+    app: 'Open mail app',
+    close: 'Close',
+    subject: 'Project idea',
+  },
   nav: {
     label: 'Main',
     services: 'Services',
@@ -287,6 +306,14 @@ const es: Copy = {
     ogLocale: 'es_MX',
   },
   skipLink: 'Saltar al contenido',
+  newTab: ' (se abre en una pestaña nueva)',
+  emailToast: {
+    copied: 'Correo copiado',
+    gmail: 'Abrir Gmail',
+    app: 'Abrir app de correo',
+    close: 'Cerrar',
+    subject: 'Idea de proyecto',
+  },
   nav: {
     label: 'Principal',
     services: 'Servicios',

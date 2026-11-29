@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 import type { Copy } from '../config/portfolio.config'
 import { site } from '../config/portfolio.config'
+import { ExternalLink } from './ExternalLink'
 import { ArrowUpRightIcon, CheckIcon, ImageIcon, SpinnerIcon } from './Icons'
 import { SectionTitle } from './SectionTitle'
 
@@ -102,14 +103,15 @@ export const Work: FC<{ t: Copy }> = ({ t }) => {
               </div>
             ))}
           </dl>
-          <a
+          <ExternalLink
             href={site.centavosUrl}
-            data-cta="work_centavos"
+            t={t}
+            cta="work_centavos"
             className="mt-auto inline-flex min-h-11 items-center gap-2 self-start font-bold text-premium no-underline hover:text-text"
           >
             {centavos.link}
             <ArrowUpRightIcon className="nudge size-4" />
-          </a>
+          </ExternalLink>
         </div>
         <Chat t={t.work.chat} />
       </article>

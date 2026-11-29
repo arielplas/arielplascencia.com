@@ -1,6 +1,9 @@
 import type { FC } from 'react'
 import type { Copy } from '../config/portfolio.config'
 import { site } from '../config/portfolio.config'
+import { ExternalLink } from './ExternalLink'
+
+const link = 'flex min-h-11 items-center px-2 text-text-dim no-underline hover:text-text'
 
 export const Footer: FC<{ t: Copy }> = ({ t }) => (
   <footer>
@@ -10,22 +13,14 @@ export const Footer: FC<{ t: Copy }> = ({ t }) => (
       </p>
       <ul className="m-0 flex list-none gap-2 p-0">
         <li>
-          <a
-            href={site.github}
-            data-cta="footer_github"
-            className="flex min-h-11 items-center px-2 text-text-dim no-underline hover:text-text"
-          >
+          <ExternalLink href={site.github} t={t} cta="footer_github" className={link}>
             GitHub
-          </a>
+          </ExternalLink>
         </li>
         <li>
-          <a
-            href={site.linkedin}
-            data-cta="footer_linkedin"
-            className="flex min-h-11 items-center px-2 text-text-dim no-underline hover:text-text"
-          >
+          <ExternalLink href={site.linkedin} t={t} cta="footer_linkedin" className={link}>
             LinkedIn
-          </a>
+          </ExternalLink>
         </li>
       </ul>
     </div>

@@ -1,6 +1,8 @@
 import type { FC } from 'react'
 import type { Copy } from '../config/portfolio.config'
 import { site } from '../config/portfolio.config'
+import { mailtoHref } from '../lib/links'
+import { ExternalLink } from './ExternalLink'
 import { ArrowUpRightIcon, MailIcon } from './Icons'
 
 /** The closing call to action: email or LinkedIn, nothing else. */
@@ -22,21 +24,22 @@ export const Contact: FC<{ t: Copy }> = ({ t }) => (
       </h2>
       <div className="flex min-w-[min(100%,18.75rem)] flex-col gap-3">
         <a
-          href={`mailto:${site.email}`}
+          href={mailtoHref(t)}
           data-cta="contact_email"
           className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-md bg-text px-7 font-bold text-bg no-underline hover:bg-premium"
         >
           <MailIcon />
           {site.email}
         </a>
-        <a
+        <ExternalLink
           href={site.linkedin}
-          data-cta="contact_linkedin"
+          t={t}
+          cta="contact_linkedin"
           className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-md border border-text/70 px-7 font-bold text-text no-underline hover:border-text hover:bg-text/10"
         >
           {t.contact.linkedin}
           <ArrowUpRightIcon className="nudge size-4" />
-        </a>
+        </ExternalLink>
       </div>
     </div>
   </section>

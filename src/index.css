@@ -167,6 +167,11 @@
     }
   }
 
+  /* The email notice slides up when an email button opens it. */
+  .email-toast:not([hidden]) {
+    animation: rise 0.35s var(--ease-out-soft);
+  }
+
   /* Hero entrance, on load. The title and paragraph are left alone: they are the page's
      largest paint and must show at once. */
   .enter {
