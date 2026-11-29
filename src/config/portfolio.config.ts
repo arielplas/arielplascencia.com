@@ -76,7 +76,8 @@ export interface Copy {
     copied: string
     /** What to do if the mail app did not open. */
     hint: string
-    app: string
+    /** Copies the address again; a mailto: retry does nothing without a mail app. */
+    copyAgain: string
     close: string
     /** Subject line pre-filled in the mail app. */
     subject: string
@@ -201,8 +202,8 @@ const en: Copy = {
   newTab: ' (opens in a new tab)',
   emailToast: {
     copied: 'Email copied',
-    hint: 'Mail app didn’t open? It’s copied: paste it wherever you write.',
-    app: 'Open mail app',
+    hint: 'Mail app didn’t open? Paste the email wherever you write, or message me on LinkedIn.',
+    copyAgain: 'Copy email',
     close: 'Close',
     subject: 'Project idea',
   },
@@ -313,8 +314,8 @@ const es: Copy = {
   newTab: ' (se abre en una pestaña nueva)',
   emailToast: {
     copied: 'Correo copiado',
-    hint: '¿No se abrió tu app de correo? Ya está copiado: pégalo donde escribas.',
-    app: 'Abrir app de correo',
+    hint: '¿No se abrió tu app de correo? Pega el correo donde escribas, o escríbeme por LinkedIn.',
+    copyAgain: 'Copiar correo',
     close: 'Cerrar',
     subject: 'Idea de proyecto',
   },

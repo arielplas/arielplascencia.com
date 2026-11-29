@@ -85,7 +85,7 @@ describe('enhance', () => {
         <div id="email-toast" hidden>
           <span data-toast-copied>Copied</span>
           <button type="button" data-toast-close>Close</button>
-          <a id="app" href="mailto:me@example.com?subject=Hi">Mail app</a>
+          <button type="button" id="copy" data-toast-copy data-copied-label="Copied!">Copy email</button>
         </div>`
       const cta = document.getElementById('cta')!
       cta.getBoundingClientRect = () =>
@@ -116,16 +116,25 @@ describe('enhance', () => {
       await vi.waitFor(() =>
         expect(toast.querySelector<HTMLElement>('[data-toast-copied]')!.hidden).toBe(false)
       )
-      expect(document.activeElement?.id).toBe('app')
+      expect(document.activeElement?.id).toBe('copy')
     })
 
-    it('lets its retry link open the mail app, and closes on Escape back to the button', () => {
-      const { cta, seen, toast } = setup()
+    it('copies again from the card and says so on the button', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const { writeText, cta, toast } = setup()
       cta.click()
-      document.getElementById('app')!.click()
-      expect(seen.prevented).toBe(false)
+      const copy = document.getElementById('copy')!
+      copy.click()
+      expect(writeText).toHaveBeenCalledTimes(2)
       expect(toast.hidden).toBe(false)
+      await vi.waitFor(() => expect(copy.textContent).toBe('Copied!'))
+      vi.advanceTimersByTime(1800)
+      expect(copy.textContent).toBe('Copy email')
+    })
 
+    it('closes on Escape, back to the button that opened it', () => {
+      const { cta, toast } = setup()
+      cta.click()
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
       expect(toast.hidden).toBe(true)
       expect(document.activeElement).toBe(cta)

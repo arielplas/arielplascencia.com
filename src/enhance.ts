@@ -53,18 +53,46 @@ const placeNear = (toast: HTMLElement, anchor: HTMLElement) => {
   toast.style.setProperty('--caret-x', `${box.left + box.width / 2 - left}px`)
 }
 
+/** How long the copy button says "copied" before going back to its label. */
+const COPIED_MS = 1800
+
 /**
  * Email buttons open the visitor's mail app (their mailto: is followed as usual). Because a
  * mailto: does nothing on computers without a mail app, the click also copies the address and
- * opens #email-toast next to the button as a backup, with a button to try the mail app again
- * (its own mailto: link, which this handler leaves alone).
+ * opens #email-toast next to the button as a backup, whose actions always work: copy the
+ * address again, or LinkedIn.
  */
 const emailNotice = () => {
   const toast = document.getElementById('email-toast')
   if (!toast) return
   const copied = toast.querySelector<HTMLElement>('[data-toast-copied]')
+  const copyButton = toast.querySelector<HTMLElement>('[data-toast-copy]')
   let timer = 0
   let opener: HTMLElement | null = null
+  let address = ''
+
+  /** Copies the address; "copied" only shows once the clipboard write really happened. */
+  const copy = () =>
+    navigator.clipboard?.writeText(address).then(
+      () => {
+        if (copied) copied.hidden = false
+        return true
+      },
+      () => false
+    ) ?? Promise.resolve(false)
+
+  if (copyButton) {
+    const label = copyButton.textContent ?? ''
+    let reset = 0
+    copyButton.addEventListener('click', () => {
+      void copy().then((ok) => {
+        if (!ok) return
+        copyButton.textContent = copyButton.dataset.copiedLabel ?? label
+        clearTimeout(reset)
+        reset = window.setTimeout(() => (copyButton.textContent = label), COPIED_MS)
+      })
+    })
+  }
 
   const hide = ({ restoreFocus = false } = {}) => {
     clearTimeout(timer)
@@ -100,18 +128,12 @@ const emailNotice = () => {
     }
     // No preventDefault: the mail app opens, and the card is the fallback.
     opener = link
-    const address = link.getAttribute('href')!.slice('mailto:'.length).split('?')[0]
-    // "Copied" only shows once the clipboard write has really happened.
+    address = link.getAttribute('href')!.slice('mailto:'.length).split('?')[0]
     if (copied) copied.hidden = true
-    navigator.clipboard?.writeText(address).then(
-      () => {
-        if (copied) copied.hidden = false
-      },
-      () => {}
-    )
+    void copy()
     placeNear(toast, link)
-    // Keyboard users land on the retry button; mouse users see no focus ring there.
-    toast.querySelector<HTMLElement>('a')?.focus({ preventScroll: true })
+    // Keyboard users land on the copy button; mouse users see no focus ring there.
+    copyButton?.focus({ preventScroll: true })
     armTimer()
   })
 }

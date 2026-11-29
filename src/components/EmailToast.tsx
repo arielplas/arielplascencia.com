@@ -1,14 +1,15 @@
 import type { FC } from 'react'
 import type { Copy } from '../config/portfolio.config'
 import { site } from '../config/portfolio.config'
-import { mailtoHref } from '../lib/links'
-import { CheckIcon } from './Icons'
+import { ExternalLink } from './ExternalLink'
+import { ArrowUpRightIcon, CheckIcon } from './Icons'
 
 /**
  * The backup card enhance.ts opens right next to an email button. The button itself still opens
- * the visitor's mail app (mailto:); the card says the address is also copied, for computers with
- * no mail app set up, and offers to try the mail app again. Cream on the dark page, so it cannot
- * be missed; a caret points at the button.
+ * the visitor's mail app (mailto:); the card is for computers with no mail app set up, where a
+ * mailto: does nothing: the address is already copied, and both actions here always work (copy
+ * it again, or LinkedIn). Cream on the dark page, so it cannot be missed; a caret points at the
+ * button.
  */
 export const EmailToast: FC<{ t: Copy }> = ({ t }) => (
   <div
@@ -38,12 +39,25 @@ export const EmailToast: FC<{ t: Copy }> = ({ t }) => (
       </button>
     </div>
     <p className="m-0 mt-2 text-sm leading-snug text-bg/75">{t.emailToast.hint}</p>
-    <a
-      href={mailtoHref(t)}
-      data-cta="email_app"
-      className="mt-4 flex min-h-12 items-center justify-center rounded-md bg-cta px-4 font-bold text-text no-underline transition-colors hover:bg-cta-hover"
-    >
-      {t.emailToast.app}
-    </a>
+    <div className="mt-4 flex flex-wrap gap-2">
+      <button
+        type="button"
+        data-toast-copy
+        data-copied-label={t.emailToast.copied}
+        data-cta="email_copy"
+        className="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-cta px-4 font-bold whitespace-nowrap text-text transition-colors hover:bg-cta-hover"
+      >
+        {t.emailToast.copyAgain}
+      </button>
+      <ExternalLink
+        href={site.linkedin}
+        t={t}
+        cta="email_linkedin"
+        className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md border-2 border-bg/80 px-4 font-bold whitespace-nowrap text-bg no-underline hover:bg-bg/10"
+      >
+        LinkedIn
+        <ArrowUpRightIcon className="nudge size-4" />
+      </ExternalLink>
+    </div>
   </div>
 )

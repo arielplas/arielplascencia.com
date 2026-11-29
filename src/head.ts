@@ -8,7 +8,7 @@ const escapeHtml = (s: string) =>
   )
 
 // Bump when a share image changes: LinkedIn, X, Slack and WhatsApp cache them by URL.
-const OG_VERSION = 3
+const OG_VERSION = 4
 
 /** Title, description, canonical, hreflang, share cards and JSON-LD for a locale's page. */
 export const headHtml = (locale: Locale): string => {
