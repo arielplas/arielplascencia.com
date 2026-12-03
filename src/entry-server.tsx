@@ -1,18 +1,20 @@
 import { StrictMode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import App from './App.tsx'
-import { LOCALE_PATH, LOCALES } from './config/portfolio.config'
 import { headHtml } from './head.ts'
+import { Page } from './Page.tsx'
+import { routePath, routes } from './routes.ts'
 
-/** Every locale's page as static HTML plus its <head> tags, for scripts/prerender.ts. */
+export { sitemapXml } from './sitemap.ts'
+
+/** Every page as static HTML plus its <head> tags, for scripts/prerender.ts. */
 export const renderPages = () =>
-  LOCALES.map((locale) => ({
-    path: LOCALE_PATH[locale],
-    lang: locale,
-    head: headHtml(locale),
+  routes.map((route) => ({
+    path: routePath(route),
+    lang: route.locale,
+    head: headHtml(route),
     app: renderToStaticMarkup(
       <StrictMode>
-        <App locale={locale} />
+        <Page route={route} />
       </StrictMode>
     ),
   }))

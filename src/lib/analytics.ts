@@ -11,6 +11,11 @@ export type CtaName =
   | 'email_linkedin'
   | 'footer_github'
   | 'footer_linkedin'
+  | 'article_service_email'
+  | 'article_proof_email'
+  | 'article_end_email'
+  | 'article_end_linkedin'
+  | 'article_side_email'
   | 'lang_switch'
 
 // The analytics script only exists on Vercel. Anywhere else (bun run preview, localhost) it

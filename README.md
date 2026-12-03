@@ -2,7 +2,8 @@
 
 Personal site of Ariel Plascencia, Senior Product Engineer for web, mobile and AI. Live at
 [arielplascencia.com](https://arielplascencia.com/) (English) and
-[arielplascencia.com/es/](https://arielplascencia.com/es/) (Spanish).
+[arielplascencia.com/es/](https://arielplascencia.com/es/) (Spanish), with articles at `/blog/`
+and `/es/blog/`.
 
 ## Stack
 
@@ -34,9 +35,11 @@ bun run test
 bun run build
 ```
 
-`bun run build` builds the browser assets, then prerenders every locale (`scripts/prerender.ts`)
-into `dist/index.html` and `dist/es/index.html`, each with its own title, description, canonical,
-`hreflang` links, share card and JSON-LD (`src/head.ts`). `bun run preview` serves the result.
+`bun run build` builds the browser assets, then prerenders every page (`scripts/prerender.ts`):
+the home page, the article list and each article, in English and Spanish (`src/routes.ts` lists
+them). Each gets its own title, description, canonical, `hreflang` links, share card and JSON-LD
+(`src/head.ts`), and the build writes `dist/sitemap.xml` from the same list. `bun run preview`
+serves the result.
 
 `bun run format` runs Prettier.
 
@@ -52,6 +55,27 @@ Everything visible lives in `src/config/portfolio.config.ts` and is typed:
 Brand logos live in `public/brands/`; give each its intrinsic `width` and `height` and a
 `displayHeight`. A brand without a logo is set as a text wordmark.
 
+## Writing an article
+
+Articles live in `src/articles/`, one file per article with its English and Spanish text. Each
+answers one question people type into Google, and each language aims at the phrase used in that
+language, so titles and slugs are not translations of each other.
+
+1. Add its slugs to `ARTICLE_SLUGS` in `src/articles/slugs.ts`. They are public URLs: don't change
+   a published one.
+2. Write `src/articles/<name>.tsx`: `title`, `metaTitle` (60 characters at most), `description`
+   (158 at most), `tag` and `body` for `en` and `es`. The body is plain JSX (`p`, `h2`, `h3`,
+   `ul`, `ol`, `strong`, links) and opens with a `<p className="lede">` that answers the question. After the lede it goes
+   straight to an `h2`: each `h2` starts a section that the page lists under "On this page".
+   Say only what is true of Ariel's work, and name no prices.
+3. Set `service` in the file: the index of the item of `copy.services.items` that answers the
+   article's readers (the page shows it mid-way, with a button to write).
+4. Put it first in the list in `src/articles/index.ts`.
+
+The list at `/blog/`, the three articles on the home page, the sitemap and the head tags all
+follow from that list. Tests check the lengths, that every link leads somewhere, and that both
+languages exist. When you revise a published article, set its `updated` date.
+
 ## Contact
 
 The page has no form: every call to action is a `mailto:` link or LinkedIn. Clicks on links with a
@@ -60,6 +84,7 @@ the production domain.
 
 ## SEO assets
 
-Head tags are generated per locale by `src/head.ts`. `public/og.png` and `public/og-es.png`
-(1200×630), `public/robots.txt` and `public/sitemap.xml` are static; bump `OG_VERSION` in
-`src/head.ts` when a share image changes.
+Head tags are generated per page by `src/head.ts`, and `sitemap.xml` at build time by
+`src/sitemap.ts`. `public/og.png` and `public/og-es.png` (1200×630) and `public/robots.txt` are
+static; bump `OG_VERSION` in `src/head.ts` when a share image changes, and `site.updated` in the
+config when the home page changes.

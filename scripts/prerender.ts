@@ -1,6 +1,8 @@
-// Writes each locale's page as static HTML: dist/index.html (English) and dist/es/index.html.
-// The browser gets finished HTML and CSS plus a small script (src/enhance.ts); React only runs
-// here, at build time. Runs after the client and SSR builds (`bun run build`).
+// Writes every page as static HTML: dist/index.html (English home), dist/es/index.html, and
+// dist/blog/<slug>/index.html for the articles (src/routes.ts lists them all), plus
+// dist/sitemap.xml. The browser gets finished HTML and CSS plus a small script
+// (src/enhance.ts); React only runs here, at build time. Runs after the client and SSR builds
+// (`bun run build`).
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -19,7 +21,7 @@ interface Page {
   app: string
 }
 
-const { renderPages } = await import(pathToFileURL('dist-ssr/entry-server.js').href)
+const { renderPages, sitemapXml } = await import(pathToFileURL('dist-ssr/entry-server.js').href)
 const template = await readFile('dist/index.html', 'utf8')
 for (const marker of [ROOT, HEAD, LANG]) {
   if (!template.includes(marker))
@@ -37,4 +39,6 @@ for (const { path, lang, head, app } of renderPages() as Page[]) {
   await writeFile(file, html)
   console.log(`prerender: ${file} (${(html.length / 1024).toFixed(1)} kB)`)
 }
+await writeFile('dist/sitemap.xml', sitemapXml() as string)
+console.log('prerender: dist/sitemap.xml')
 await rm('dist-ssr', { recursive: true, force: true })

@@ -26,11 +26,15 @@ export interface Brand {
 /** Facts that read the same in every language. */
 export interface Site {
   name: string
+  /** Under the name in an article's byline and in the structured data; the same in every language. */
+  role: string
   siteUrl: string
   email: string
   linkedin: string
   github: string
   centavosUrl: string
+  /** The day the home page last changed (YYYY-MM-DD), for the sitemap's lastmod. */
+  updated: string
   /**
    * Google Search Console's HTML-tag token (the `content` value only). Not needed when the
    * domain is verified with a DNS TXT record instead.
@@ -87,6 +91,7 @@ export interface Copy {
     services: string
     work: string
     process: string
+    blog: string
     language: string
     cta: string
   }
@@ -137,6 +142,33 @@ export interface Copy {
     steps: string[]
     note: string
   }
+  /**
+   * The strings around the articles: their section on the home page, the list at /blog/ and
+   * the frame of an article page. The articles themselves live in src/articles.
+   */
+  blog: {
+    /** Section title on the home page and the h1 of the list. */
+    title: string
+    intro: string
+    metaTitle: string
+    metaDescription: string
+    /** Link from the home page to the full list. */
+    all: string
+    /** Heading over the other articles at the end of an article. */
+    more: string
+    /** Before the date of an article that was revised after publishing. */
+    updated: string
+    authorLabel: string
+    authorBio: string
+    /** Link from the author box to the home page. */
+    authorLink: string
+    /** Label of the card that holds the article's opening answer. */
+    answerLabel: string
+    /** Label of the list of an article's sections. */
+    tocLabel: string
+    /** After the reading time in the byline: "6 min read". */
+    minRead: string
+  }
   contact: {
     titleLead: string
     titleTail: string
@@ -149,11 +181,13 @@ export interface Copy {
 
 export const site: Site = {
   name: 'Ariel Plascencia',
+  role: 'Senior Product Engineer',
   siteUrl: 'https://arielplascencia.com',
   email: 'imariel2d@gmail.com',
   linkedin: 'https://www.linkedin.com/in/arielplascencia/',
   github: 'https://github.com/arielplas',
   centavosUrl: 'https://centavos.mx/',
+  updated: '2026-12-02',
   brands: [
     {
       id: 'perro',
@@ -213,6 +247,7 @@ const en: Copy = {
     services: 'Services',
     work: 'Work',
     process: 'How it works',
+    blog: 'Blog',
     language: 'Language',
     cta: "Let's build",
   },
@@ -287,6 +322,24 @@ const en: Copy = {
     steps: ['You tell me the problem.', 'I send a scope and a quote.', 'I build it. It ships.'],
     note: 'No price list. Every project is different, so I quote yours.',
   },
+  blog: {
+    title: 'Straight answers',
+    intro:
+      'What founders and teams ask before they build anything, answered the way I would on a call. No fluff, no sales pitch.',
+    metaTitle: 'Blog: straight answers on building products and AI',
+    metaDescription:
+      'Plain answers for founders and teams: what to do with an app idea, when to add AI or an MCP server, what to automate and who to hire.',
+    all: 'All articles',
+    more: 'Keep reading',
+    updated: 'Updated',
+    authorLabel: 'Written by',
+    authorBio:
+      'Senior Product Engineer. I build web and mobile products end to end, then wire in the AI. Centavos, my own app, is live with paying subscribers.',
+    authorLink: 'See what I build',
+    answerLabel: 'The short answer',
+    tocLabel: 'On this page',
+    minRead: 'min read',
+  },
   contact: {
     titleLead: 'Stop planning.',
     titleTail: 'Start shipping.',
@@ -326,6 +379,7 @@ const es: Copy = {
     services: 'Servicios',
     work: 'Trabajo',
     process: 'Cómo trabajo',
+    blog: 'Blog',
     language: 'Idioma',
     cta: 'Construyamos',
   },
@@ -405,6 +459,24 @@ const es: Copy = {
       'Lo construyo. Sale a producción.',
     ],
     note: 'Sin lista de precios. Cada proyecto es distinto, así que cotizo el tuyo.',
+  },
+  blog: {
+    title: 'Respuestas directas',
+    intro:
+      'Lo que fundadores y equipos se preguntan antes de construir algo, respondido como lo haría en una llamada. Sin rodeos y sin discurso de ventas.',
+    metaTitle: 'Blog: respuestas directas sobre producto e IA',
+    metaDescription:
+      'Respuestas claras para fundadores y equipos: qué hacer con tu idea de app, cuándo sumar IA o un servidor MCP, qué automatizar y a quién contratar.',
+    all: 'Todos los artículos',
+    more: 'Sigue leyendo',
+    updated: 'Actualizado',
+    authorLabel: 'Escrito por',
+    authorBio:
+      'Senior Product Engineer. Construyo productos web y móviles de principio a fin y luego les conecto la IA. Centavos, mi propia app, está en vivo y tiene suscriptores que pagan.',
+    authorLink: 'Mira lo que construyo',
+    answerLabel: 'La respuesta corta',
+    tocLabel: 'En esta página',
+    minRead: 'min de lectura',
   },
   contact: {
     titleLead: 'Deja de planear.',

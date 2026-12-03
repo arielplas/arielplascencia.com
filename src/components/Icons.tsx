@@ -40,6 +40,14 @@ export const SpinnerIcon: FC<IconProps> = ({ className = 'size-3.5' }) => (
   </svg>
 )
 
+/** Right arrow for links to another page of the site. Add `nudge-x` to move it on hover. */
+export const ArrowRightIcon: FC<IconProps> = ({ className = 'size-5' }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+    <path d="M5 12h14" />
+    <path d="m13 6 6 6-6 6" />
+  </svg>
+)
+
 /** Up-right arrow for links that leave the page. Add `nudge` to move it on hover. */
 export const ArrowUpRightIcon: FC<IconProps> = ({ className = 'size-4' }) => (
   <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
