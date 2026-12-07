@@ -45,6 +45,22 @@ export const pageMeta = (route: Route): PageMeta => {
   }
 }
 
+/** The 404 page's title, in both languages: the page shows both. */
+export const notFoundTitle = () =>
+  ['404', ...LOCALES.map((l) => copy[l].notFound.metaTitle)].join(' · ')
+
+/**
+ * The 404 page's <head>: title, description and noindex. It is not a page of the site, so no
+ * canonical, hreflang, share cards or JSON-LD. The 404 status already keeps unknown paths out of
+ * search; the robots tag covers /404.html itself, which is a real file anyone can open.
+ */
+export const notFoundHead = (): string =>
+  [
+    `<title>${escapeHtml(notFoundTitle())}</title>`,
+    `<meta name="description" content="${escapeHtml(LOCALES.map((l) => copy[l].notFound.title).join(' '))}" />`,
+    `<meta name="robots" content="noindex" />`,
+  ].join('\n    ')
+
 /** Title, description, canonical, hreflang, share cards and JSON-LD for a page. */
 export const headHtml = (route: Route): string => {
   const { locale } = route

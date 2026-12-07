@@ -5,6 +5,7 @@ export type CtaName =
   | 'hero_email'
   | 'hero_linkedin'
   | 'work_centavos'
+  | 'work_sukuna'
   | 'contact_email'
   | 'contact_linkedin'
   | 'email_copy'

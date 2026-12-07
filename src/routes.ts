@@ -10,6 +10,16 @@ export type Route =
   | { kind: 'blog'; locale: Locale }
   | { kind: 'article'; locale: Locale; article: Article }
 
+/**
+ * The 404 page. Not a route: it is not in `routes`, so it has no canonical, no hreflang and no
+ * sitemap entry. The host serves one file for every unknown path, so it shows both languages;
+ * `locale` only picks the chrome around it.
+ */
+export interface NotFoundPage {
+  kind: 'notFound'
+  locale: Locale
+}
+
 /** Site-relative path of a page; always ends in a slash. */
 export const routePath = (route: Route): string => {
   switch (route.kind) {

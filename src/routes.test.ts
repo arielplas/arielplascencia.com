@@ -2,8 +2,24 @@ import { describe, expect, it } from 'vitest'
 import { articles } from './articles'
 import { ARTICLE_SLUGS } from './articles/slugs'
 import { LOCALES } from './config/portfolio.config'
+import { renderPages } from './entry-server'
 import { findRoute, routeDate, routePath, routes } from './routes'
 import { sitemapXml } from './sitemap'
+
+describe('renderPages', () => {
+  const files = renderPages().map((page) => page.file)
+
+  it('writes every page to its own file, the 404 page to dist/404.html', () => {
+    expect(files).toContain('dist/404.html')
+    expect(files).toContain('dist/index.html')
+    expect(files).toHaveLength(routes.length + 1)
+    expect(new Set(files).size).toBe(files.length)
+  })
+
+  it('keeps the 404 page out of the sitemap', () => {
+    expect(sitemapXml()).not.toContain('404')
+  })
+})
 
 describe('routes', () => {
   it('has a home page, a blog and every article in every language, each at its own path', () => {

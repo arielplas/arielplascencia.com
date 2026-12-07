@@ -46,22 +46,52 @@ export const Hero: FC<{ t: Copy }> = ({ t }) => (
       </div>
     </div>
 
+    {/* The card sits beside the text from 66.5rem of page width: 38.75 (text) + 3 (gap) + 18.75
+        (card) + 6 (side padding). Media queries count the scrollbar too, so the switch waits until
+        68rem. From there the photo bleeds to the card's edges and fills the height the text column
+        leaves; below it the photo stays small, because a full-width one would be the page's largest
+        paint on phones. */}
     <aside
       aria-labelledby="open-to"
-      className="enter enter-3 flex-[1_1_18.75rem] rounded-[10px] border border-premium-dim bg-surface p-7"
+      className="enter enter-3 flex flex-[1_1_18.75rem] flex-col overflow-clip rounded-[10px] border border-premium-dim bg-surface min-[68rem]:self-stretch"
     >
-      <p id="open-to" className="label-caps m-0 mb-4 text-[0.8125rem] text-premium">
-        {t.hero.openTo}
-      </p>
-      <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-lg font-medium">
-        {t.hero.engagements.map((item) => (
-          <li key={item} className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="size-2 shrink-0 bg-accent" />
-            {item}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-5 mb-0 border-t border-line pt-4 text-sm text-text-dim">{t.hero.facts}</p>
+      <div className="flex items-center gap-4 px-7 pt-7 min-[68rem]:relative min-[68rem]:min-h-40 min-[68rem]:flex-1 min-[68rem]:p-0">
+        <picture className="shrink-0">
+          <source
+            media="(min-width: 68rem)"
+            srcSet={`${site.photo.card.src} ${site.photo.card.width}w, ${site.photo.card2x.src} ${site.photo.card2x.width}w`}
+            sizes="23.5rem"
+            width={site.photo.card.width}
+            height={site.photo.card.height}
+          />
+          <img
+            src={site.photo.square.src}
+            width={site.photo.square.width}
+            height={site.photo.square.height}
+            alt={site.name}
+            decoding="async"
+            className="block size-24 rounded-lg min-[68rem]:absolute min-[68rem]:inset-0 min-[68rem]:size-full min-[68rem]:rounded-none min-[68rem]:object-cover min-[68rem]:object-[50%_14%]"
+          />
+        </picture>
+        <div className="min-w-0 min-[68rem]:hidden">
+          <p className="m-0 text-lg font-bold">{site.name}</p>
+          <p className="m-0 text-sm text-text-dim">{site.role}</p>
+        </div>
+      </div>
+      <div className="px-7 pt-5 pb-7 min-[68rem]:pt-6">
+        <p id="open-to" className="label-caps m-0 mb-4 text-[0.8125rem] text-premium">
+          {t.hero.openTo}
+        </p>
+        <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-lg font-medium">
+          {t.hero.engagements.map((item) => (
+            <li key={item} className="flex items-center gap-2.5">
+              <span aria-hidden="true" className="size-2 shrink-0 bg-accent" />
+              {item}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 mb-0 border-t border-line pt-4 text-sm text-text-dim">{t.hero.facts}</p>
+      </div>
     </aside>
   </section>
 )

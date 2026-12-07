@@ -23,6 +23,14 @@ export interface Brand {
   logo?: Logo
 }
 
+/** An image under public/ with its intrinsic size, so it reserves its box before it loads. */
+export interface PhotoFile {
+  /** Path under public/. */
+  src: string
+  width: number
+  height: number
+}
+
 /** Facts that read the same in every language. */
 export interface Site {
   name: string
@@ -33,13 +41,33 @@ export interface Site {
   linkedin: string
   github: string
   centavosUrl: string
+  sukunaUrl: string
   /** The day the home page last changed (YYYY-MM-DD), for the sitemap's lastmod. */
   updated: string
+  /** Ariel's photo in the hero's "Open to" card, in the files under public/ariel/. */
+  photo: {
+    /** The face, 1:1: the small photo beside the name on phones and tablets (the img fallback). */
+    square: PhotoFile
+    /** Head and shoulders, 5:4: bleeds to the card's edges from 68rem up. */
+    card: PhotoFile
+    /** The same photo at twice the size, for the card's 2x (760w) candidate. */
+    card2x: PhotoFile
+  }
   /**
    * Google Search Console's HTML-tag token (the `content` value only). Not needed when the
    * domain is verified with a DNS TXT record instead.
    */
   googleSiteVerification?: string
+  /**
+   * The Sukuna GG card's screenshot (the Windows app) in public/work/. The app's UI is English,
+   * so it is the same in both languages: the card's alt and caption are in the copy.
+   */
+  sukunaScreen: {
+    /** 828w, for the srcset. */
+    small: PhotoFile
+    /** 1400w, the 2x of the 46rem the image is shown at. */
+    large: PhotoFile
+  }
   brands: Brand[]
 }
 
@@ -123,6 +151,27 @@ export interface Copy {
       body: string
       stats: Stat[]
       link: string
+      /** A screen of the app between the text and the chat, with example data. */
+      screen: {
+        /** Path under public/, 520×1106: a phone with its own frame and transparent corners. */
+        src: string
+        alt: string
+        /** Visible line under the phone saying the data is an example. */
+        caption: string
+      }
+    }
+    /** The client project card under Centavos: no stats, the client stays unnamed. */
+    sukuna: {
+      eyebrow: string
+      body: string
+      /** What was built, one line each. */
+      built: string[]
+      link: string
+      screen: {
+        alt: string
+        /** Visible line over the screenshot saying the data is an example. */
+        caption: string
+      }
     }
     /** The Claude conversation, played step by step by enhance.ts. Kept in Spanish in both
      *  languages: it is what Centavos users actually type. */
@@ -169,6 +218,21 @@ export interface Copy {
     /** After the reading time in the byline: "6 min read". */
     minRead: string
   }
+  /**
+   * The 404 page (src/components/NotFound.tsx). One file serves every unknown path, so the page
+   * shows both languages: each tile uses its own language's strings.
+   */
+  notFound: {
+    /** The language's name in itself, over its tile. */
+    label: string
+    metaTitle: string
+    title: string
+    body: string
+    /** Link to that language's home page. */
+    home: string
+    /** Link to that language's blog. */
+    blog: string
+  }
   contact: {
     titleLead: string
     titleTail: string
@@ -187,7 +251,17 @@ export const site: Site = {
   linkedin: 'https://www.linkedin.com/in/arielplascencia/',
   github: 'https://github.com/arielplas',
   centavosUrl: 'https://centavos.mx/',
-  updated: '2026-12-02',
+  sukunaUrl: 'https://www.sukuna.gg/',
+  updated: '2026-12-06',
+  photo: {
+    square: { src: '/ariel/square.webp', width: 288, height: 288 },
+    card: { src: '/ariel/card-380.webp', width: 380, height: 304 },
+    card2x: { src: '/ariel/card-760.webp', width: 760, height: 608 },
+  },
+  sukunaScreen: {
+    small: { src: '/work/sukuna-828.webp', width: 828, height: 518 },
+    large: { src: '/work/sukuna-1400.webp', width: 1400, height: 875 },
+  },
   brands: [
     {
       id: 'perro',
@@ -305,6 +379,25 @@ const en: Copy = {
         { value: 'Live', label: 'with paying subscribers' },
       ],
       link: 'centavos.mx',
+      screen: {
+        src: '/work/centavos-en.webp',
+        alt: 'A Centavos screen with example figures: $3,456 available this month, a button to log an expense, and the food and going-out budgets.',
+        caption: 'Illustrative screen, example data',
+      },
+    },
+    sukuna: {
+      eyebrow: 'Client project',
+      body: 'Stats for League of Legends and Teamfight Tactics players. I designed and built all of it on my own.',
+      built: [
+        'Website with player search and match history',
+        'Free Windows app with an in-game overlay for League',
+        'Discord bot for custom games',
+      ],
+      link: 'sukuna.gg',
+      screen: {
+        alt: 'The Sukuna GG Windows app with example data: a crew’s custom games leaderboard, with each player’s score and rating.',
+        caption: 'The Windows app, example data',
+      },
     },
     chat: {
       label: 'Example: logging an expense in Centavos by chatting with Claude',
@@ -339,6 +432,14 @@ const en: Copy = {
     answerLabel: 'The short answer',
     tocLabel: 'On this page',
     minRead: 'min read',
+  },
+  notFound: {
+    label: 'English',
+    metaTitle: 'Page not found',
+    title: 'This page never shipped.',
+    body: 'The address may be mistyped, or the link may be old. These two work:',
+    home: 'Go to the home page',
+    blog: 'Read the blog',
   },
   contact: {
     titleLead: 'Stop planning.',
@@ -439,6 +540,25 @@ const es: Copy = {
         { value: 'En vivo', label: 'con suscriptores que pagan' },
       ],
       link: 'centavos.mx',
+      screen: {
+        src: '/work/centavos-es.webp',
+        alt: 'Una pantalla de Centavos con cifras de ejemplo: $3,456 disponibles este mes, un botón para anotar un gasto y los presupuestos de comida y salidas.',
+        caption: 'Pantalla ilustrativa, datos de ejemplo',
+      },
+    },
+    sukuna: {
+      eyebrow: 'Proyecto para un cliente',
+      body: 'Estadísticas para quienes juegan League of Legends y Teamfight Tactics. Lo diseñé y construí todo por mi cuenta.',
+      built: [
+        'Sitio web con búsqueda de jugadores e historial de partidas',
+        'App gratuita para Windows con overlay para League durante la partida',
+        'Bot de Discord para partidas personalizadas',
+      ],
+      link: 'sukuna.gg',
+      screen: {
+        alt: 'La app de Sukuna GG para Windows con datos de ejemplo: la tabla de posiciones de las partidas personalizadas de un grupo, con el puntaje y el rating de cada jugador.',
+        caption: 'La app para Windows, datos de ejemplo',
+      },
     },
     chat: {
       label: 'Ejemplo: registrar un gasto en Centavos platicando con Claude',
@@ -477,6 +597,14 @@ const es: Copy = {
     answerLabel: 'La respuesta corta',
     tocLabel: 'En esta página',
     minRead: 'min de lectura',
+  },
+  notFound: {
+    label: 'Español',
+    metaTitle: 'Página no encontrada',
+    title: 'Esta página nunca se lanzó.',
+    body: 'Puede que la dirección esté mal escrita o que el enlace sea viejo. Estos dos sí funcionan:',
+    home: 'Ir al inicio',
+    blog: 'Leer el blog',
   },
   contact: {
     titleLead: 'Deja de planear.',

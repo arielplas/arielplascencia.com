@@ -38,7 +38,9 @@ bun run build
 `bun run build` builds the browser assets, then prerenders every page (`scripts/prerender.ts`):
 the home page, the article list and each article, in English and Spanish (`src/routes.ts` lists
 them). Each gets its own title, description, canonical, `hreflang` links, share card and JSON-LD
-(`src/head.ts`), and the build writes `dist/sitemap.xml` from the same list. `bun run preview`
+(`src/head.ts`), and the build writes `dist/sitemap.xml` from the same list. It also writes
+`dist/404.html`, which Vercel serves for every unknown path; one file cannot know the visitor's
+language, so it shows both, and it is not a route (no sitemap entry, `noindex`). `bun run preview`
 serves the result.
 
 `bun run format` runs Prettier.
@@ -54,6 +56,12 @@ Everything visible lives in `src/config/portfolio.config.ts` and is typed:
 
 Brand logos live in `public/brands/`; give each its intrinsic `width` and `height` and a
 `displayHeight`. A brand without a logo is set as a text wordmark.
+
+Ariel's photo (the hero's "Open to" card) lives in `public/ariel/`, listed in `site.photo` with
+its sizes. The Centavos screens live in `public/work/`, one per language, and their paths, alt
+text and caption are in `copy.<locale>.work.centavos.screen`. The Sukuna GG screenshot is in the
+same folder at two sizes, listed in `site.sukunaScreen` (the app's UI is English, so one image
+serves both languages); its alt and caption are in `copy.<locale>.work.sukuna.screen`.
 
 ## Writing an article
 

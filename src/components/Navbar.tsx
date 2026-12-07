@@ -3,12 +3,15 @@ import { blogPath } from '../articles/slugs'
 import type { Copy } from '../config/portfolio.config'
 import { LOCALE_PATH, LOCALES, site } from '../config/portfolio.config'
 import { mailtoHref } from '../lib/links'
-import type { Route } from '../routes'
+import type { NotFoundPage, Route } from '../routes'
 import { inLocale, routePath } from '../routes'
 
 interface NavbarProps {
-  /** The page this header is on: it decides where the section links and the languages point. */
-  route: Route
+  /**
+   * The page this header is on: it decides where the section links and the languages point. On
+   * the 404 page the languages lead to the two home pages and neither is the current one.
+   */
+  route: Route | NotFoundPage
   t: Copy
 }
 
@@ -70,22 +73,27 @@ export const Navbar: FC<NavbarProps> = ({ route, t }) => {
             aria-label={t.nav.language}
             className="m-0 flex list-none p-0 text-[0.8125rem] font-bold"
           >
-            {LOCALES.map((l) => (
-              <li key={l}>
-                <a
-                  href={routePath(inLocale(route, l))}
-                  hrefLang={l}
-                  lang={l}
-                  aria-current={l === locale ? 'page' : undefined}
-                  data-cta={l === locale ? undefined : 'lang_switch'}
-                  className={`flex min-h-11 min-w-9 items-center justify-center no-underline ${
-                    l === locale ? 'text-premium' : 'text-text-faint hover:text-text'
-                  }`}
-                >
-                  {l.toUpperCase()}
-                </a>
-              </li>
-            ))}
+            {LOCALES.map((l) => {
+              const current = route.kind !== 'notFound' && l === locale
+              return (
+                <li key={l}>
+                  <a
+                    href={
+                      route.kind === 'notFound' ? LOCALE_PATH[l] : routePath(inLocale(route, l))
+                    }
+                    hrefLang={l}
+                    lang={l}
+                    aria-current={current ? 'page' : undefined}
+                    data-cta={current ? undefined : 'lang_switch'}
+                    className={`flex min-h-11 min-w-9 items-center justify-center no-underline ${
+                      current ? 'text-premium' : 'text-text-faint hover:text-text'
+                    }`}
+                  >
+                    {l.toUpperCase()}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
           <a
             href={mailtoHref(t)}

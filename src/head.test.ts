@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LOCALES, copy, pageUrl, site } from './config/portfolio.config'
-import { headHtml, pageMeta } from './head'
+import { headHtml, notFoundHead, pageMeta } from './head'
 import type { Route } from './routes'
 import { inLocale, routePath, routes, routeUrl } from './routes'
 
@@ -119,6 +119,19 @@ describe('headHtml', () => {
       ])
     }
   )
+
+  it('keeps the 404 page out of search: noindex, a short title, nothing that names a URL', () => {
+    const doc = parse(notFoundHead())
+    expect(doc.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
+    expect(doc.title).toBe(`404 · ${copy.en.notFound.metaTitle} · ${copy.es.notFound.metaTitle}`)
+    expect(doc.title.length).toBeLessThanOrEqual(60)
+    expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
+      `${copy.en.notFound.title} ${copy.es.notFound.title}`
+    )
+    expect(doc.querySelector('link[rel="canonical"], link[rel="alternate"]')).toBeNull()
+    expect(doc.querySelector('script[type="application/ld+json"]')).toBeNull()
+    expect(doc.querySelector('meta[property^="og:"]')).toBeNull()
+  })
 
   it('adds the Search Console tag only when a token is configured', () => {
     const tag = parse(headHtml(home('en'))).querySelector('meta[name="google-site-verification"]')

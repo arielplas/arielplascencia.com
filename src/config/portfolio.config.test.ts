@@ -28,7 +28,7 @@ describe('portfolio config', () => {
   })
 
   it('links are https', () => {
-    for (const url of [site.siteUrl, site.linkedin, site.github, site.centavosUrl])
+    for (const url of [site.siteUrl, site.linkedin, site.github, site.centavosUrl, site.sukunaUrl])
       expect(url).toMatch(/^https:\/\//)
   })
 
@@ -43,6 +43,15 @@ describe('portfolio config', () => {
       expect(existsSync(`public${logo.src}`), `${name}: public${logo.src}`).toBe(true)
       expect(logo.width * logo.height * logo.displayHeight).toBeGreaterThan(0)
     }
+  })
+
+  it('the photo and the project screens exist in public/', () => {
+    const files = [
+      ...Object.values(site.photo).map((photo) => photo.src),
+      ...Object.values(site.sukunaScreen).map((shot) => shot.src),
+      ...LOCALES.map((locale) => copy[locale].work.centavos.screen.src),
+    ]
+    for (const src of files) expect(existsSync(`public${src}`), `public${src}`).toBe(true)
   })
 
   it('brand captions only name brands that exist', () => {

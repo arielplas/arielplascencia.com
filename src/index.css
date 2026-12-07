@@ -324,6 +324,22 @@
     }
   }
 
+  /* The 404 page's astronaut drifts on its cable; the cable and stars stay put. The px are SVG
+     user units, so they scale with the drawing. */
+  @keyframes drift {
+    from {
+      transform: translate(0, 3px) rotate(-2deg);
+    }
+    to {
+      transform: translate(0, -4px) rotate(2deg);
+    }
+  }
+  .astro {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: drift 7s ease-in-out infinite alternate;
+  }
+
   /* The email notice pops out of its button. */
   @keyframes pop-in {
     from {

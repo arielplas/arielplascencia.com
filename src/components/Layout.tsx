@@ -1,12 +1,15 @@
 import type { FC, ReactNode } from 'react'
 import { copy } from '../config/portfolio.config'
-import type { Route } from '../routes'
+import type { NotFoundPage, Route } from '../routes'
 import { EmailToast } from './EmailToast'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
 
 /** What every page shares: skip link, header, the main landmark, footer and the email notice. */
-export const Layout: FC<{ route: Route; children: ReactNode }> = ({ route, children }) => {
+export const Layout: FC<{ route: Route | NotFoundPage; children: ReactNode }> = ({
+  route,
+  children,
+}) => {
   const t = copy[route.locale]
   return (
     <div id="top" className="min-h-screen bg-bg text-text antialiased">
